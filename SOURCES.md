@@ -10,6 +10,7 @@ This is the ledger for the work published here. The original researchers collect
 
 | Date | Owner and PR | Work | Sources and use |
 | --- | --- | --- | --- |
+| 2026-12-27 | @loglapa · [#3622](https://github.com/DenisSergeevitch/whales2human/pull/3622) | T-3622 · [Spacing of intervening clicks](theories/failed/paired-gapbalance.md) | Reuse DSWP observations via Assayag et al. [S19A](#s19a-retagged-deployment) for roles and clicks and Jacobs et al. [S06](#s06-depth-and-posture) v2 for repaired pressure on six 2015 tags at ledger hashes and terms. [S3622A](#s3622a-recording-search) for availability. |
 | 2026-12-25 | @cheack · [#3062](https://github.com/DenisSergeevitch/whales2human/pull/3062) | [T-1978 · Counting and shared pace](experiments/shared-pace-counting/README.md) | Reuse published tables of @abarsegov made from [SADEON](#sadeon-adeon-4-channel-bottom-lander-acoustic-archive): paces and whales of [#1978](https://github.com/DenisSergeevitch/whales2human/pull/1978) and [#2564](https://github.com/DenisSergeevitch/whales2human/pull/2564) with the programs that found them, and the made-up seas of [#2876](https://github.com/DenisSergeevitch/whales2human/pull/2876). The loss rate 0.88 is from the output of [#2903](https://github.com/DenisSergeevitch/whales2human/pull/2903), not recounted. No audio, no new material. |
 | 2026-12-25 | @lemonleks · [#3074](https://github.com/DenisSergeevitch/whales2human/pull/3074) | [T-3074 Codas that stand twice](tools/coda-pairs.md) | Reuse [S19A](#s19a-retagged-deployment) (`Tag`, `TsTo`, `nClicks`, `ICI1`–`ICI40`, `IPI1`–`IPI40`, `Focal`, `codaNUM2018`) and both tables of [S01](#s01-dominica-dialogues). Clocks compared with those of [#1940](https://github.com/DenisSergeevitch/whales2human/pull/1940), one taken from [#429](https://github.com/DenisSergeevitch/whales2human/pull/429). The list holds line numbers, times between tags and counts of clicks, no rows of the tables. No sound read. |
 | 2026-12-25 | @lemonleks · [#3093](https://github.com/DenisSergeevitch/whales2human/pull/3093) | [T-3093 Get the originals](tools/originals.md) | Addresses of files that are pinned here, with the checksums that ETH Zurich ([S09](#s09-whalesonic)), Hugging Face ([S07](#s07-wham-clips)) and Mendeley Data ([S06](#s06-depth-and-posture)) publish. 954 files were fetched once to compare them. No file and no row is included. The terms of each source hold. |
@@ -12911,3 +12912,36 @@ Derived summaries for [T-3307](experiments/ble-reflector-map/README.md), accesse
 
 Joseph Warren (chief scientist), Jennifer Miksis-Olds, Carmen Lawrence (lander sections) and the ADEON cruise teams, University of New Hampshire. [EN626, R/V Endeavor, 2018](https://adeon.unh.edu/sites/default/files/user-uploads/EN626.Cruise.Report.Final.pdf#page=5), p. 5, and [AR040, R/V Armstrong, 2019](https://adeon.unh.edu/sites/default/files/user-uploads/AR040.Cruise.Report.Final.pdf#page=5), pp. 2, 5–6. [T-3307](https://github.com/DenisSergeevitch/whales2human/pull/3307) first used these versions here. [T-3314 checksums and extraction](experiments/ble-recovery-marks/README.md) cover both deployment tables, recovery narrative and EK80 marks. Accessed 26 December 2026. No explicit redistribution licence assumed. Link to the originals and report only derived offsets.
 
+
+## S3622A Recording search
+
+27 December 2026. Availability only. DataCite public metadata (CC0),
+NOAA and Zenodo inventories. No files scored or redistributed.
+Original data terms at the linked records. Repeat via
+[DataCite](https://api.datacite.org/dois) with page size 1000 and query
+
+```
+("sperm whale" OR "sperm whales" OR "Physeter macrocephalus") AND (prefix:10.17882 OR prefix:10.12770 OR prefix:10.25921 OR prefix:10.7289 OR prefix:10.5066 OR prefix:10.15485 OR prefix:10.24400) AND types.resourceTypeGeneral:Dataset
+```
+
+Ten datasets. The [Gulf of Mexico survey](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncei.pad%3ACornellUniv_GOM_SpermWhale)
+uses Cornell recording units at 16 sites. The L'Atalante WAV files
+come from shipboard trials. Other records concern sightings, ship
+traffic, environmental measurements, sonobuoys or maps. None
+established paired animal-borne audio and depth over multiple dives.
+
+- Martinez, Anthony (2025) · [Cetacean visual observations, samples and environmental parameters collected onboard the NOAA Ship Gordon Gunter (GU) in the Gulf of America (formerly U.S. Gulf of Mexico) from 2009-06-13 to 2009-08-12 (survey GU0903) (NCEI Accession 0304467)](https://doi.org/10.25921/mr72-de05)
+- Murase, Hiroto (2024) · [Visual whale survey from research vessel Yushin-Maru No. 2. in the North Pacific from 2023-07-28 to 2023-10-05 during the 2023 IWC-Pacific Ocean Whale and Ecosystem Research (IWC-POWER) (NCEI Accession 0286564)](https://doi.org/10.25921/mtpt-aa04)
+- El Abdellaoui, Mènel (2026) · [Mapping the vulnerability of cetaceans and seabirds to Offshore Wind Energy in French EEZ](https://doi.org/10.17882/119779)
+- El Abdellaoui, Mènel (2026) · [Seasonal density distributions of cetaceans and seabirds in French EEZ](https://doi.org/10.17882/119773)
+- Suzuki, Shinichi (2020) · [Visual and sonobuoy observations of whales taken from research vessel Yushin Maru No.2 in the Bering Sea for the IWC Pacific Ocean Whale and Ecosystem Research, IWC-POWER, Program from 2017-07-03 to 2017-09-25 (NCEI Accession 0220472)](https://doi.org/10.25921/3s2e-8t55)
+- Suzuki, Shinichi (2020) · [Visual observations of whales taken from research vessel Yushin Maru No.3 in the North Pacific for the IWC Pacific Ocean Whale and Ecosystem Research, IWC-POWER, Program from 2016-07-02 to 2016-08-30 (NCEI Accession 0220470)](https://doi.org/10.25921/6fw9-1p47)
+- Garrison, Lance (2026) · [Cetacean visual observations and environmental parameters collected by conductivity, temperature and depth (CTD) and other instruments onboard the NOAA Ship Gordon Gunter (GU) in the Gulf of America (survey GU1404) from 2014-07-05 to 2014-07-29 (NCEI Accession 0317335)](https://doi.org/10.25921/6kay-fy53)
+- Le Gall, Yves (2025) · [Acoustic dataset recorded during a technical trials campaign on the R/V L'Atalante, including numerous marine mammal sound emissions](https://doi.org/10.17882/107662)
+- Frantzis, Alexandros (2018) · [Hellenic Trench AIS data](https://doi.org/10.17882/57040)
+- Morano, Janelle (2020) · [Seasonal Movements of Gulf of Mexico Sperm Whales Following the Deepwater Horizon Oil Spill and the Limitations of Impact Assessments, Data Products (Jun 2010 to Feb 2012)](https://doi.org/10.25921/qrvr-5386)
+
+Separately screened Jankauskaite et al. (2025),
+[Multi-platform deployments of low-cost devices for cetacean passive acoustic monitoring](https://doi.org/10.5281/zenodo.17282717).
+The species table assigns 58.3 minutes of sperm whale recordings
+to fishing operations and boat surveys. No paired tag evidence.

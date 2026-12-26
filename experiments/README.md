@@ -60883,3 +60883,27 @@ python3 -I experiments/weber-4click-audit/check.py \
 ```
 
 Expect `VERDICT: REPLICATES_FIXED_MS_4CLICK` (`S02_NC4_ALL` `+0.22734 [+0.13101, +0.35553]`, `S02_NC4_NON_REG` `+0.22996 [+0.12740, +0.35031]`, `beta_fit = +0.2699`; `S02_NC4_UNEVEN` `+0.29536` vs `S02_NC4_EVEN` `-0.13194`; `S19A_FOCAL_NC5_10` `+0.05940 [-0.08002, +0.15266]`; timing-grid sensitivity, added after scoring, even calls `-0.07220 [-0.16682, +0.02052]` without the coarse rows) and `CHECK PASS`.
+
+## Spacing of intervening clicks
+
+[T-3622 results](../theories/failed/paired-gapbalance.md) · [Frozen plan](paired-gapbalance-plan.md) · [Tables](paired-gapbalance-results/)
+
+Use the [paired swing download](#paired-swing) with the S19A CSV and
+S06 v2 `sw15_<tag>prh10.mat` for 078a, 078c, 090a, 090b, 091a and 091b
+flat in external directory D. Seven hashes checked. Python 3.13.18,
+NumPy 2.5.5 and SciPy 1.18.1. No manual matching.
+
+```sh
+python3 -I experiments/test_paired_gapbalance.py
+python3 -I experiments/paired_gapbalance.py "$D" > gapbalance.jsonl
+python3 -I experiments/paired_gapbalance_subset.py < gapbalance.jsonl
+python3 -I experiments/paired_gapbalance_table.py gapbalance-tables < gapbalance.jsonl
+diff -ru experiments/paired-gapbalance-results gapbalance-tables
+```
+
+Expect 20 tests, 20,000 planted checks, 68 main cases and 999 rotations.
+ID 2729 gains 0.02272 m. Tables use five significant digits. Gains
+are reductions in absolute error from projecting recent speed in metres.
+Clear denotes fewer than three intervening clicks, interrupted three
+or more. The subset command prints 12, 29 and 39 cases respectively.
+The five-click cases are part of the 29. See the plan for all controls.
