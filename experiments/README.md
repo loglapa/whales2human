@@ -60698,3 +60698,26 @@ python3 experiments/adeon/hatteras-from-sound/check.py
 
 It makes the pairs again from our tracks, sets them beside the table of T-1976 and prints the numbers posted on [#2969](https://github.com/DenisSergeevitch/whales2human/pull/2969) beside the new ones. Expect **ALL AGREE: 36 of 36 posted lines**.
 
+
+## Clicks between calls
+
+[T-3607 results](../theories/failed/paired-clickload.md) · [Frozen plan](paired-clickload-plan.md) · [Tables](paired-clickload-results/)
+
+Use the [paired swing download](#paired-swing) with the S19A CSV and
+S06 v2 `sw15_<tag>prh10.mat` for 078a, 078c, 090a, 090b, 091a and 091b
+flat in external directory D. Seven hashes checked. Python 3.13.18,
+NumPy 2.5.5 and SciPy 1.18.1. No manual matching.
+
+```sh
+python3 -I experiments/test_paired_clickload.py
+python3 -I experiments/paired_clickload.py "$D" > clickload.jsonl
+python3 -I experiments/paired_clickload_table.py clickload-tables < clickload.jsonl
+diff -ru experiments/paired-clickload-results clickload-tables
+```
+
+Expect 17 tests, 20,000 planted checks, 68 main cases and 999 rotations.
+ID 2729 gains 0.02237 m. Tables use five significant digits. Gains
+are reductions in absolute error from projecting recent speed in metres.
+Clear denotes five clicks per start on average (including no starts),
+interrupted denotes every other case. Calls counts starts, count uses
+the click weight alone. See the plan for all controls and reruns.

@@ -10,6 +10,7 @@ This is the ledger for the work published here. The original researchers collect
 
 | Date | Owner and PR | Work | Sources and use |
 | --- | --- | --- | --- |
+| 2026-12-27 | @loglapa · [#3607](https://github.com/DenisSergeevitch/whales2human/pull/3607) | T-3607 · [Clicks between calls](theories/failed/paired-clickload.md) | Reuse DSWP observations via Assayag et al. [S19A](#s19a-retagged-deployment) for roles and clicks and Jacobs et al. [S06](#s06-depth-and-posture) v2 for repaired pressure on six 2015 tags at ledger hashes and terms. [S3607A](#s3607a-recording-search) for availability. |
 | 2026-12-25 | @cheack · [#3062](https://github.com/DenisSergeevitch/whales2human/pull/3062) | [T-1978 · Counting and shared pace](experiments/shared-pace-counting/README.md) | Reuse published tables of @abarsegov made from [SADEON](#sadeon-adeon-4-channel-bottom-lander-acoustic-archive): paces and whales of [#1978](https://github.com/DenisSergeevitch/whales2human/pull/1978) and [#2564](https://github.com/DenisSergeevitch/whales2human/pull/2564) with the programs that found them, and the made-up seas of [#2876](https://github.com/DenisSergeevitch/whales2human/pull/2876). The loss rate 0.88 is from the output of [#2903](https://github.com/DenisSergeevitch/whales2human/pull/2903), not recounted. No audio, no new material. |
 | 2026-12-25 | @lemonleks · [#3074](https://github.com/DenisSergeevitch/whales2human/pull/3074) | [T-3074 Codas that stand twice](tools/coda-pairs.md) | Reuse [S19A](#s19a-retagged-deployment) (`Tag`, `TsTo`, `nClicks`, `ICI1`–`ICI40`, `IPI1`–`IPI40`, `Focal`, `codaNUM2018`) and both tables of [S01](#s01-dominica-dialogues). Clocks compared with those of [#1940](https://github.com/DenisSergeevitch/whales2human/pull/1940), one taken from [#429](https://github.com/DenisSergeevitch/whales2human/pull/429). The list holds line numbers, times between tags and counts of clicks, no rows of the tables. No sound read. |
 | 2026-12-25 | @lemonleks · [#3093](https://github.com/DenisSergeevitch/whales2human/pull/3093) | [T-3093 Get the originals](tools/originals.md) | Addresses of files that are pinned here, with the checksums that ETH Zurich ([S09](#s09-whalesonic)), Hugging Face ([S07](#s07-wham-clips)) and Mendeley Data ([S06](#s06-depth-and-posture)) publish. 954 files were fetched once to compare them. No file and no row is included. The terms of each source hold. |
@@ -12891,3 +12892,33 @@ Derived summaries for [T-3307](experiments/ble-reflector-map/README.md), accesse
 
 Joseph Warren (chief scientist), Jennifer Miksis-Olds, Carmen Lawrence (lander sections) and the ADEON cruise teams, University of New Hampshire. [EN626, R/V Endeavor, 2018](https://adeon.unh.edu/sites/default/files/user-uploads/EN626.Cruise.Report.Final.pdf#page=5), p. 5, and [AR040, R/V Armstrong, 2019](https://adeon.unh.edu/sites/default/files/user-uploads/AR040.Cruise.Report.Final.pdf#page=5), pp. 2, 5–6. [T-3307](https://github.com/DenisSergeevitch/whales2human/pull/3307) first used these versions here. [T-3314 checksums and extraction](experiments/ble-recovery-marks/README.md) cover both deployment tables, recovery narrative and EK80 marks. Accessed 26 December 2026. No explicit redistribution licence assumed. Link to the originals and report only derived offsets.
 
+
+## S3607A Recording search
+
+DataCite Commons metadata (CC0), Dryad and Figshare file listings checked
+27 December 2026. Availability only. No data from these deposits scored
+or redistributed. Original terms at each DOI. Query [DataCite](https://api.datacite.org/dois)
+with page size 1000 and the following query.
+
+```
+("sperm whale" OR "sperm whales" OR "Physeter macrocephalus") AND (DTAG OR DTAGs OR "suction cup" OR "animal-borne" OR biologging OR "acoustic tag" OR "acoustic tags") AND types.resourceTypeGeneral:Dataset
+```
+
+Ten records including duplicate views. PANGAEA lists tabular data,
+the Gulf survey has occurrence records. Dryad API v2 version 144413
+lists a ZIP without verified paired coverage (contents unresolved),
+72320 lists scripts and sw17_196a MATs only, 25758 a state CSV.
+Figshare article 21355338 versions 1 and 2 list a CSV each.
+No manifest established continuous sound and depth with verified
+callers and arrivals on two tags across multiple dives.
+
+- Silva, Mariana P et al. (2024) · [Foraging data to model energy acquisition and requirements of sperm whales (Physeter macrocephalus) to understand energy-mediated responses to changes in prey structure](https://doi.org/10.1594/pangaea.968456) · 10.1594/pangaea.968456
+- Pérez-Jorge, Sergi et al. (2024) · [Dive metrics of sperm whales collected between 2017 and 2019 off the Azores, Portugal](https://doi.org/10.1594/pangaea.964726) · 10.1594/pangaea.964726
+- Martín López, Lucía Martina et al. (2021) · [Data from: Overall dynamic body acceleration measures activity differently on large vs small aquatic animals](https://doi.org/10.5061/dryad.ns1rn8prc) · 10.5061/dryad.ns1rn8prc
+- Tonnesen, Pernille et al. (2020) · [The long-range echo scene of the sperm whale biosonar](https://doi.org/10.5061/dryad.tqjq2bvwg) · 10.5061/dryad.tqjq2bvwg
+- Isojunno, Saana et al. (2015) · [Data from: Sperm whales reduce foraging effort during exposure to 1-2 kHz sonar and killer whale sounds](https://doi.org/10.5061/dryad.241m4) · 10.5061/dryad.241m4
+- Garrison, Lance et al. (2025) · [Gomex Sperm Whale Survey 2000](https://doi.org/10.15468/3u6f5p) · 10.15468/3u6f5p
+- Garrison, Lance et al. (2025) · [Gomex Sperm Whale Survey 2000](https://doi.org/10.82144/a75a0355) · 10.82144/a75a0355
+- Oliveira, Cláudia et al. (2022) · [Exposure to whale watching vessels affects dive ascents and resting behavior in sperm whales](https://doi.org/10.6084/m9.figshare.21355338.v1) · 10.6084/m9.figshare.21355338.v1
+- Oliveira, Cláudia et al. (2022) · [Exposure to whale watching vessels affects dive ascents and resting behavior in sperm whales](https://doi.org/10.6084/m9.figshare.21355338.v2) · 10.6084/m9.figshare.21355338.v2
+- Oliveira, Cláudia et al. (2022) · [Exposure to whale watching vessels affects dive ascents and resting behavior in sperm whales](https://doi.org/10.6084/m9.figshare.21355338) · 10.6084/m9.figshare.21355338
