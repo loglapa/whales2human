@@ -1,456 +1,330 @@
-"""Replay paired-interruption-plan.md. Redirect stdout for the JSON lines audit."""
-from contextlib import redirect_stdout
-from io import StringIO
-import json
-from math import floor
+"""Replay the paired interruption attribution audit in paired-interruption-plan.md."""
+
+import argparse
+import csv
+import hashlib
+import math
+from collections import Counter, defaultdict
+from dataclasses import dataclass
 from pathlib import Path
-import runpy
-import sys
-
-import numpy as np
-
-ctx = runpy.run_path(str(Path(__file__).with_name('paired_context.py')))
-q, D = ctx['q'], ctx['D']
-EPS = 1e-10
-FEATURES = ('tempo', 'b/a', 'c/b', 'd/c', 'middle', 'late', 'alternation',
-            'spread', 'roughness', 'mirror')
-MODES = ('q', 'r', 'q-r', 'v', 'u', 'v-u', 'q-v', 'r-u', '(q-r)-(v-u)', 'h')
-MEASURES = ('descent', 'ascent', 'total', 'net')
-SPANS = (1, 2, 3, 4, 5)
+from statistics import mean, median
 
 
-def log(kind, **fields):
-    print(json.dumps(dict(kind=kind, **fields), default=lambda a: a.tolist(),
-                     allow_nan=False, separators=(',', ':')))
+INPUT_HASH = "17b37605e56a21fb96bff301a2d43c4139693f7def23d4e3801d046026069856"
+DATES = {
+    "2014-04-29": ("sw119a", "sw119b"),
+    "2015-03-19": ("sw078a", "sw078c"),
+    "2015-03-31": ("sw090a", "sw090b"),
+    "2015-04-01": ("sw091a", "sw091b"),
+    "2016-05-12": ("sw133a", "sw133b"),
+}
+EPSILON = 1e-9
+MARKS = ("both", "neither", "close only", "clear only")
 
 
-def flags(gaps):
-    a, b, c, d = gaps
-    return b > a, d > c, b+c > a+d, b+d > a+c
+@dataclass(frozen=True)
+class Row:
+    line: int
+    tag: str
+    rec: str
+    role: str
+    focal: int | None
+    start: float
+    duration: float | None
+    total: int
+    gaps: tuple
+    times: tuple
+    ipi: tuple
 
 
-def features(gaps):
-    a, b, c, d = map(float, gaps)
-    total = a+b+c+d
-    return [np.log(total), np.log(b/a), np.log(c/b), np.log(d/c),
-            np.log((b+c)/(a+d)), np.log((c+d)/(a+b)), np.log((a+c)/(b+d)),
-            float(max(gaps)-min(gaps))/total, (abs(a-b)+abs(b-c)+abs(c-d))/total,
-            (abs(a-d)+abs(b-c))/total]
-
-
-def windows(data, end, count, means=False):
-    start = end+1-50*count
-    if start < 0 or end >= len(data):
+def number(raw):
+    try:
+        value = float(raw)
+    except ValueError:
         return None
-    raw = data[start:end+1].reshape(count, 5, 10)
-    if np.isfinite(raw).all():
-        return (np.mean if means else np.median)(raw, axis=2)
+    return value if math.isfinite(value) else None
 
 
-def reference(a, b, pool, age):
-    valid = ((u, v) for u, v in pool if 0 <= a.start-u.end <= age
-             and 0 <= b.start-v.end <= age)
-    return max(valid, key=lambda pair: (pair[1].end, -pair[1].line), default=None)
+def read(path):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != INPUT_HASH:
+        raise SystemExit("S19A does not match the frozen input pin.")
+    allowed = {tag for pair in DATES.values() for tag in pair}
+    streams = defaultdict(list)
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for line, fields in enumerate(csv.DictReader(stream), 2):
+            tag = fields["Tag"]
+            if tag not in allowed:
+                continue
+            start = float(fields["TsTo"])
+            total = int(fields["nClicks"])
+            times, gaps = [start], []
+            for k in range(1, min(total, 41)):
+                gap = number(fields[f"ICI{k}"])
+                if gap is None or gap <= 0:
+                    break
+                gaps.append(gap)
+                times.append(times[-1] + gap)
+            ipi = tuple(number(fields[f"IPI{k}"]) for k in range(1, 5))
+            streams[tag].append(Row(
+                line, tag, fields["REC"], fields["Whale"].strip(),
+                {"1.0": 1, "0.0": 0}.get(fields["Focal"]), start,
+                number(fields["Duration"]), total, tuple(gaps), tuple(times), ipi,
+            ))
+    return {tag: sorted(rows, key=lambda r: (r.start, r.line)) for tag, rows in streams.items()}
 
 
-def times(pair):
-    return [str(k) for mark in pair for k in (mark.start, mark.end)]
+def similar(a, b, gaps):
+    return (min(len(a.gaps), len(b.gaps)) >= gaps
+            and all(abs(a.gaps[k] - b.gaps[k]) <= .001 + EPSILON for k in range(gaps)))
 
 
-def timing(pair, ref, streams, clock='B', retention=.5):
-    index = 0 if clock == 'A' else 1
-    now, prior = pair[index], ref[index]
-    elapsed = float(now.start-prior.start)
-    assert elapsed > 0
-    current, previous = (np.asarray(features(mark.gaps)) for mark in (now, prior))
-    lines = [m.line for m in streams[index] if prior.end <= m.start < now.start]
-    return current-retention**len(lines)*previous, current, previous, elapsed, lines
+def calibration(left, right):
+    possible = [(a, b) for a in left for b in right if similar(a, b, 3)]
+    votes = Counter(round(b.start - a.start) for a, b in possible)
+    if not votes:
+        return None, []
+    coarse = min(votes, key=lambda k: (-votes[k], k))
+    nearby = [(a, b) for a, b in possible if abs(b.start - a.start - coarse) <= 1.5]
+    left_degree = Counter(a for a, _ in nearby)
+    right_degree = Counter(b for _, b in nearby)
+    anchors = [(a, b) for a, b in nearby if left_degree[a] == right_degree[b] == 1]
+    return coarse, anchors
 
 
-def proportional(current, previous):
-    denom = abs(current)+abs(previous)
-    return np.divide(current-previous, denom, out=np.zeros_like(denom, dtype=float),
-                     where=denom > 0)
+def local_clock(row, coarse, anchors):
+    earlier = [(a, b) for a, b in anchors
+               if a.times[3] < row.start and a.start >= row.start - 600
+               and b.start <= row.start + coarse - 2]
+    earlier = sorted(earlier, key=lambda pair: (pair[0].start, pair[0].line))[-5:]
+    if len(earlier) < 5:
+        return None, earlier
+    offsets = [b.start - a.start for a, b in earlier]
+    return (median(offsets) if max(offsets) - min(offsets) <= .05 else None), earlier
 
 
-def overlap(current, previous):
-    return np.median([np.zeros_like(current), current, previous], axis=0)
+def unique_copy(row, left, right, offset):
+    def match(shift):
+        hits = [b for b in right if abs(b.start - row.start - shift) <= .05
+                and similar(row, b, 2)]
+        if len(hits) != 1:
+            return None
+        b = hits[0]
+        contenders = [a for a in left if abs(b.start - a.start - shift) <= .05
+                      and similar(a, b, 2)]
+        return b if contenders == [row] else None
+
+    copy = match(offset)
+    return copy if copy is not None and all(match(offset + d) == copy for d in (-.005, .005)) else None
 
 
-def cohort(calls, depths, name, dt=0, ds=0, spacing=50, limit=.5,
-           age=60, means=False, clock='B', retention=.5):
-    rows = {}
-    for x, y, offset in q['PAIRS']:
-        audit = StringIO()
-        with redirect_stdout(audit):
-            links = q['links'](calls[x], calls[y], D(offset), D(limit))
-        log('links', run=name, tags=[x, y], audit=audit.getvalue().splitlines())
-        for caller, tag in ((x, y), (y, x)):
-            pairs = [(a, b) if caller == x else (b, a) for a, b in links]
-            pool = [(a, b) for a, b in pairs if a.role == 'A' and flags(a.gaps) == flags(b.gaps)]
-            last = -np.inf
-            for a, b in sorted(pairs, key=lambda p: (ctx['tick'](p[1]), p[1].line)):
-                if a.role != 'A':
-                    continue
-                t = ctx['tick'](b)+dt
-                s = floor(10*(a.start-1))+ds
-                key = f'{caller}:{a.line}/{tag}:{b.line}'
-                info = dict(run=name, key=key, t=t, s=s, times=times((a, b)))
-                ref = reference(a, b, pool, age)
-                if flags(a.gaps) != flags(b.gaps) or ref is None:
-                    reason = 'disagree' if flags(a.gaps) != flags(b.gaps) else 'no reference'
-                    log('exclude', **info, reason=reason)
-                    continue
-                info.update(reference_key=f'{caller}:{ref[0].line}/{tag}:{ref[1].line}',
-                            reference_times=times(ref))
-                aw = windows(depths[caller], s, 2, means)
-                data = depths[tag]
-                w = windows(data, t+50, 5, means)
-                if w is None:
-                    reason = 'B coverage'
-                elif aw is None:
-                    reason = 'A coverage'
-                elif t-last < spacing:
-                    reason = 'spacing'
-                else:
-                    np.testing.assert_array_equal(w[:4], windows(data[:t+1], t, 4, means))
-                    np.testing.assert_array_equal(aw, windows(depths[caller][:s+1], s, 2, means))
-                    last = t
-                    streams = calls[caller], calls[tag]
-                    x_new, current, previous, elapsed, lines = timing(
-                        (a, b), ref, streams, clock, retention)
-                    rows[key] = (tag, x_new, w, aw, current, previous, elapsed, len(lines))
-                    log('case', **info, a_windows=aw, current=current, reference=previous,
-                        x=x_new, L=elapsed, windows=w, N=len(lines), intervening=lines,
-                        starts=[m.line for m in calls[tag] if t < 10*m.start <= t+50])
-                    continue
-                log('exclude', **info, reason=reason)
-    return rows
+def prefix_ipi(row):
+    measurements = [x for x in row.ipi[:3] if x is not None and 0 < x < 65535]
+    return median(measurements) if len(measurements) >= 2 else None
 
 
-def groups(labels):
-    return {k: np.flatnonzero(labels == k) for k in np.unique(labels)}
+def split_sources(b, a, remote_b, remote_a):
+    for wearer, entrant in ((b, a), (remote_b, remote_a)):
+        if (wearer.focal is None or entrant.focal != 1 - wearer.focal
+                or not wearer.role or not entrant.role or wearer.role == entrant.role):
+            return False
+        i, j = prefix_ipi(wearer), prefix_ipi(entrant)
+        if i is None or j is None or abs(i - j) <= .10 + EPSILON:
+            return False
+    return True
 
 
-def roll(x, tags, rng=None):
-    out = x.copy()
-    offsets = {}
-    for tag, idx in groups(tags).items():
-        step = 1 if rng is None else int(rng.integers(len(idx)))
-        offsets[tag] = step
-        out[idx] = np.roll(x[idx], step, axis=0)
-    return out, offsets
+def earliest_entry(rows, b, end):
+    return next((r for r in rows if r != b and b.times[2] < r.start <= end), None)
 
 
-def speed(w):
-    return (w[:, -1]-w[:, 0])/4
+def near(a, end):
+    return a is not None and .005 - EPSILON <= end - a.start <= .025 + EPSILON
 
 
-def travel(u, v):
-    steps = np.diff(v, prepend=u[:, -1:], axis=1)
-    return np.hstack([a.cumsum(axis=1) for a in
-                      (steps.clip(min=0), (-steps).clip(min=0), abs(steps), steps)])
+def clear(rows, b, end):
+    return not any(abs(t - end) <= .03 + EPSILON
+                   for r in rows if r != b for t in r.times)
 
 
-def projection(now, prior=None):
-    j = np.arange(1, 6)
-    v = speed(now)[:, None]
-    path = now[:, -1:]+v*j
-    if prior is not None:
-        path += j*(j+1)*(v-speed(prior)[:, None])/10
-    return path
+def covered(rows, end, half_width):
+    for r in rows:
+        if end - 2 <= r.start <= end + half_width and len(r.times) < r.total:
+            if r.duration is None or r.start + r.duration >= end - half_width:
+                return False
+    return any(end < r.start <= end + 30 for r in rows)
 
 
-def inputs(rows, earlier=False):
-    tags, x, w, aw, current, previous, elapsed, n = map(np.asarray, zip(*rows.values()))
-    dates = np.array([tag[:3] for tag in tags])
-    prior, now, future = (w[:, 1:4] if earlier else w[:, 2:]).transpose(1, 0, 2)
-    u, v = speed(prior), speed(now)
-    r, recent = speed(aw[:, 0]), speed(aw[:, 1])
-    h = aw[:, -1, -1]-now[:, -1]
-    m = abs(np.column_stack((recent, r, recent-r, v, u, v-u, recent-v, r-u,
-                             (recent-r)-(v-u), h)))
-    signs = np.sign(np.column_stack((v, recent, v-u, recent-r, recent-v, r-u, h,
-                                     recent*v, (recent-r)*(v-u), h*v)))
-    return (tags, dates, x, m, signs.T, travel(prior, now), travel(now, projection(now)),
-            travel(now, projection(now, prior)), travel(now, future), current, previous, elapsed, n)
+def fourth(rows, b, end, half_width):
+    if not covered(rows, end, half_width):
+        return "unresolved"
+    if len(b.times) < 4 or abs(b.times[3] - end) > half_width + EPSILON:
+        return "absent"
+    if any(abs(t - b.times[3]) <= .002 + EPSILON for r in rows if r != b for t in r.times):
+        return "unresolved"
+    return "marked"
 
 
-def products(x, m):
-    return (x[:, :, None]*m[:, None, :]).reshape(len(m), -1)
+def qualified_recovery(row):
+    p, q = prefix_ipi(row), row.ipi[3]
+    return p is not None and q is not None and 0 < q < 65535 and abs(q - p) <= .10 + EPSILON
 
 
-def mae(a, y):
-    # Per-call absolute errors, averaged after grouping by date.
-    return abs(a.reshape(len(y), -1, 20)-y[:, None]).reshape(a.shape)
+def prefix_period(row):
+    if row.focal != 1 or len(row.gaps) < 2:
+        return None
+    a, b = row.gaps[:2]
+    if min(a, b) < .03 or max(a, b) > .30 or max(a, b) > 1.20 * min(a, b) + EPSILON:
+        return None
+    return (a + b) / 2
 
 
-def fit(dates, z, projected, y, shrink=.8, label=None, x=None, clip=True):
-    """Cross-fit every predictor against every target, target varying fastest."""
-    folds = groups(dates)
-    background = np.empty_like(y, dtype=float)
-    pred = np.empty((len(y), z.shape[1], y.shape[1]))
-    unsupported = np.zeros(z.shape[1], bool)
-    for held, test in folds.items():
-        train = np.flatnonzero(dates != held)
-        weights = np.array([1/((len(folds)-1)*len(folds[d])) for d in dates[train]])
-        mean = weights @ y[train]
-        background[test] = mean
-        residual = y[train]-projected[train]
-        wz = weights[:, None]*z[train]
-        denom = (wz*z[train]).sum(axis=0)
-        unsupported |= denom <= 1e-12
-        cross = wz.T @ residual
-        beta = np.divide(shrink*cross, denom[:, None], out=np.zeros_like(cross),
-                         where=denom[:, None] > 1e-12)
-        pred[test] = projected[test][:, None]+z[test, :, None]*beta
-        stats = {}
-        if x is not None:
-            var = weights @ ((x[train]-weights @ x[train])**2)
-            unsupported |= (var <= 1e-12).repeat(z.shape[1]//x.shape[1])
-            stats['variance'] = var
-        if label:
-            log('fit', label=label, held=held, beta=beta.ravel(), shrink=shrink,
-                denominator=denom, mean=mean, **stats)
-    if clip:
-        pred[:, :, :15] = np.maximum(pred[:, :, :15], 0)
-    return pred.reshape(len(y), -1), background, unsupported.repeat(y.shape[1])
+def activity(rows, b):
+    return min(2, sum(b.start - 3 <= r.start < b.start and r.role != b.role for r in rows))
 
 
-def balanced(values, dates):
-    return np.mean([values[idx].mean(axis=0) for idx in groups(dates).values()], axis=0)
-
-
-def planted(rows):
-    _, dates, x, m, signs, *_ = inputs(rows)
-    for batch, g in enumerate(signs, 1):
-        check_plants(batch, dates, products(x, m)*g[:, None])
-
-
-def check_plants(batch, dates, predictors):
-    for i, z in enumerate(predictors.T):
-        y = np.repeat(z[:, None], 20, axis=1)
-        projected = np.zeros_like(y)
-
-        def predict(target):
-            return fit(dates, z[:, None], projected, target, clip=False)
-
-        pred, _, unsupported = predict(y)
-        for held in groups(dates).values():
-            train = np.delete(z, held)
-            train_dates = np.delete(dates, held)
-            if balanced(train**2, train_dates) > 1e-12:
-                np.testing.assert_allclose(pred[held], .8*y[held], atol=EPS, rtol=0)
-            changed = y.copy()
-            changed[held] += 1000
-            np.testing.assert_array_equal(pred[held], predict(changed)[0][held])
-        for j in range(20):
-            log('planted', batch=batch, cycle=20*i+j+1, unsupported=unsupported[j], leakage=False,
-                max_error=abs(pred[:, j]-.8*z).max())
-
-
-def relative(gain, baseline):
-    return np.divide(gain, baseline, out=np.zeros_like(gain), where=baseline > 1e-12)
-
-
-def verdict(insufficient, gain, baseline, rivals, guards, checks, fraction):
-    if insufficient or baseline <= 1e-12:
-        return 'insufficient'
-    if gain <= max(0, *rivals)+EPS:
-        return 'retire'
-    if (gain >= .05*baseline and gain > max(guards)+EPS
-            and min(checks) > EPS and fraction <= .05):
-        return 'candidate'
-    return 'inconclusive'
-
-
-def sign_support(dates, g):
-    counts = {d: [int(sum(g[idx] == k)) for k in (-1, 0, 1)]
-              for d, idx in groups(dates).items()}
-    ok = all(np.any(g[dates != d] < 0) and np.any(g[dates != d] > 0) for d in counts)
-    return counts, ok
-
-
-def signed_controls(sign, m, current, previous, elapsed, n):
-    delta = current-previous
-    period = elapsed[:, None]
-    stronger = np.where(abs(current) >= abs(previous), current, previous)
-    shared = overlap(current, previous)
-    weight = .5**n[:, None]
-    return dict(time=sign*products(current-2**(-period/5)*previous, m),
-                count=sign*m*weight,
-                fixed=sign*products(current-.5*previous, m),
-                growing=sign*products(current-(1-weight)*previous, m),
-                proportional=sign*products(proportional(current, previous), m),
-                introduced=sign*products(current-shared, m),
-                direction=sign*products(np.sign(delta), m),
-                shared=sign*products(shared, m),
-                discarded=sign*products(previous-shared, m),
-                average=sign*products((current+previous)/2, m),
-                stronger=sign*products(stronger, m),
-                change=sign*products(delta, m), size=sign*products(abs(delta), m),
-                rate=sign*products(delta/period, m),
-                pace=sign*m/period)
-
-
-def score(name, rows, shrink=.8, earlier=False):
-    tags, dates, x, m, signs, history, projected, accel, y, current, previous, elapsed, n = inputs(rows, earlier)
-    log('nonzero', run=name, features=FEATURES,
-        dates={day: np.count_nonzero(x[idx], axis=0) for day, idx in groups(dates).items()})
-    log('separation', run=name, dates={
-        day: {str(k): int(sum(n[idx] == k)) for k in np.unique(n[idx])}
-        for day, idx in groups(dates).items()})
-    base = np.tile(mae(projected, y), (1, 100))
-    xm = products(x, m)
-    main = name == 'main'
-    results = []
-    if main:
-        shifted = products(roll(x, tags)[0], m)
-        fixed = dict(baseline=projected, H=history, K=accel)
-        for key, z in [('unsigned', xm), ('constant', np.ones_like(x[:, :1]))]:
-            fixed[key], fixed['mean'], _ = fit(dates, z, projected, y, label=key)
-        common = {k: balanced(mae(v, y), dates) for k, v in fixed.items()}
-    for batch, g in enumerate(signs, 1):
-        support, ok = sign_support(dates, g)
-        log('support', run=name, batch=batch, negative_zero_positive=support, supported=ok)
-        sign = g[:, None]
-        pred, _, unsupported = fit(dates, sign*xm, projected, y, shrink,
-                                   f'{batch}/model' if main else None, x)
-        errors = mae(pred, y)
-        gains = base-errors
-        overall = balanced(gains, dates)
-        if not main:
-            results.append(overall)
+def audit(wearer_stream, companion_stream, coarse, anchors, width, counts, notices):
+    excerpts = defaultdict(list)
+    for row in wearer_stream + companion_stream:
+        excerpts[(row.tag, row.rec)].append(row)
+    cases, controls = [], []
+    for b in wearer_stream:
+        period = prefix_period(b)
+        if period is None:
             continue
-        singles = []
-        losses = dict(common, model=balanced(errors, dates))
-        for key, z in [('m', sign*m), ('x', sign*x), ('sign', sign), ('shift', sign*shifted),
-                       ('current', sign*products(current, m)),
-                       ('reference', sign*products(previous, m)),
-                       *signed_controls(sign, m, current, previous, elapsed, n).items()]:
-            forecast = fit(dates, z, projected, y, label=f'{batch}/{key}')[0]
-            error = mae(forecast, y)
-            losses[key] = balanced(error, dates)
-            if key in ('current', 'reference'):
-                singles.append(error)
-        results.append((losses, gains, overall, unsupported | (not ok),
-                        single_wins(dates, errors, *singles)))
-    return results
+        counts["stable focal prefix"] += 1
+        offset, earlier = local_clock(b, coarse, anchors) if coarse is not None else (None, [])
+        if offset is None:
+            counts["local clock unresolved"] += 1
+            continue
+        counts["local clock resolved"] += 1
+        remote = unique_copy(b, wearer_stream, companion_stream, offset)
+        if remote is None or remote.focal != 0:
+            counts["prefix link unresolved"] += 1
+            continue
+        counts["linked focal prefix"] += 1
+        views = (b, remote)
+        ends = tuple(row.times[2] + period for row in views)
+        rows = tuple(excerpts[(r.tag, r.rec)] for r in views)
+        entrants = tuple(earliest_entry(r, v, t) for r, v, t in zip(rows, views, ends))
+        close = tuple(j for j in (0, 1) if near(entrants[j], ends[j]))
+        clarity = tuple(clear(r, v, t) for r, v, t in zip(rows, views, ends))
+        if not close and all(clarity):
+            marks = tuple(fourth(r, v, t, width) for r, v, t in zip(rows, views, ends))
+            if "unresolved" not in marks:
+                controls.append((b, period, activity(rows[0], b), marks))
+                counts["two-clear controls"] += 1
+            else:
+                counts["two-clear controls unresolved"] += 1
+            continue
+        if not close:
+            counts["no qualifying near onset"] += 1
+            continue
+        counts["near onset on at least one view"] += 1
+        if len(close) == 2:
+            counts["near onset on both views"] += 1
+        side = close[0]
+        other_side = 1 - side
+        cue = entrants[side]
+        if side == 0:
+            cue_remote = unique_copy(cue, wearer_stream, companion_stream, offset)
+        else:
+            cue_remote = unique_copy(cue, companion_stream, wearer_stream, -offset)
+        witness = "anchors=" + ",".join(f"{a.line}/{c.line}" for a, c in earlier)
+        detail = (f"B={b.line}/{remote.line} A={cue.line}/"
+                  f"{cue_remote.line if cue_remote else '-'} close={views[side].tag} {witness}")
+        if (cue_remote is None or cue_remote.rec != views[other_side].rec
+                or (len(close) == 2 and entrants[other_side] != cue_remote)):
+            counts["cue link unresolved"] += 1
+            notices.append((detail, "cue link unresolved"))
+            continue
+        if not split_sources(views[side], cue, views[other_side], cue_remote):
+            counts["cue source unresolved"] += 1
+            notices.append((detail, "cue source unresolved"))
+            continue
+        counts["linked and source-screened cue"] += 1
+        if len(close) == 2 or not clarity[other_side]:
+            counts["no opposite clear view"] += 1
+            notices.append((detail, "no opposite clear view"))
+            continue
+        counts["different-clearance source-screened pair"] += 1
+        marks = tuple(fourth(r, v, t, width) for r, v, t in zip(rows, views, ends))
+        ordered = (marks[side], marks[other_side])
+        if ordered == ("absent", "marked") and not qualified_recovery(views[other_side]):
+            ordered = ("absent", "unresolved")
+        if "unresolved" in ordered:
+            counts["fourth mark unresolved"] += 1
+            notices.append((detail, "fourth mark unresolved"))
+            continue
+        label = dict(zip(
+            (("marked", "marked"), ("absent", "absent"),
+             ("marked", "absent"), ("absent", "marked")), MARKS,
+        ))[ordered]
+        counts[label] += 1
+        notices.append((detail, label))
+        cases.append((b, period, activity(rows[0], b), side, ordered))
+    return cases, controls
 
 
-def rotations(rows):
-    tags, dates, x, m, signs, _, projected, _, y, *_ = inputs(rows)
-    base = np.tile(mae(projected, y), (1, 100))
-    baseline = balanced(base, dates)
-    maxima = np.empty((999, len(signs)))
-    rng = np.random.default_rng(3525)
-    for rep, row in enumerate(maxima):
-        rotated, offsets = roll(x, tags, rng)
-        xm = products(rotated, m)
-        for b, g in enumerate(signs):
-            simulated = fit(dates, g[:, None]*xm, projected, y)[0]
-            row[b] = relative(balanced(base-mae(simulated, y), dates), baseline).max()
-        log('rotation', rep=rep+1, offsets=offsets, maximum=row.max(), batches=row)
-    return maxima
+def loss_difference(marks):
+    return int(marks[0] == "absent") - int(marks[1] == "absent")
 
 
-def fractions(maxima, b, ratio):
-    exceed = maxima >= ratio-EPS
-    return tuple((1+int(mask.sum()))/(1+len(mask))
-                 for mask in (exceed.any(axis=1), exceed[:, b]))
+def compare(cases, controls):
+    controls = list(controls)
+    differences = []
+    for row, period, activity_class, close_side, marks in cases:
+        matches = [(abs(math.log(q / period)), r.line, i)
+                   for i, (r, q, a, _) in enumerate(controls)
+                   if r.tag == row.tag and a == activity_class
+                   and max(period, q) <= 1.25 * min(period, q) + EPSILON]
+        if not matches:
+            continue
+        _, _, index = min(matches)
+        control, _, _, control_marks = controls.pop(index)
+        ordered = (control_marks[close_side], control_marks[1 - close_side])
+        differences.append((row.line, control.line, loss_difference(marks) - loss_difference(ordered)))
+    return differences
 
 
-def select(scores, i):
-    # g*x omits the middle (motion) index. g*m drops the leading timing index.
-    return {k: v[(i//200)*20+i%20] if k == 'x' else v[i % len(v)]
-            for k, v in scores.items()}
+def score(streams, width):
+    date_scores, groups = {}, {}
+    for date, (tag_a, tag_b) in DATES.items():
+        counts, notices, matches = Counter(), [], []
+        for a, b in ((tag_a, tag_b), (tag_b, tag_a)):
+            coarse, anchors = calibration(streams[a], streams[b])
+            print(f"{date} {a}/{b}: coarse offset {coarse} s, {len(anchors)} anchors")
+            cases, controls = audit(streams[a], streams[b], coarse, anchors, width, counts, notices)
+            matches.extend(compare(cases, controls))
+        groups[date] = counts
+        print(f"{date}: {dict(counts)}")
+        for detail, result in notices:
+            print(f"  {detail}: {result}")
+        if matches:
+            date_scores[date] = mean(d for _, _, d in matches)
+            print(f"  matched {matches}; date contrast {date_scores[date]:+.6f}")
+        else:
+            print("  no matched comparisons")
+        counts["matched"] = len(matches)
+    totals = sum(groups.values(), Counter())
+    print(f"Totals: {dict(totals)}")
+    if date_scores:
+        print("Equal-date contrast", mean(date_scores.values()))
+        if len(date_scores) > 1:
+            print("Date omissions", {omit: mean(v for d, v in date_scores.items() if d != omit)
+                                     for omit in date_scores})
+    if totals["matched"] < 10 or len(date_scores) < 3:
+        print("Below the support floor; directional comparison inconclusive.")
 
 
-def main(root):
-    calls = ctx['markers'](root)
-    data = {tag: ctx['sensors'](root, tag) for tag in calls}
-    rows = cohort(calls, data, 'main')
-    planted(rows)
-    results = score('main', rows)
-    maxima = rotations(rows)
-    earlier = score('earlier', rows, earlier=True)
-    reruns = {}
-    for name, opts in dict(A=dict(clock='A'), quarter=dict(retention=.25),
-                           three_quarters=dict(retention=.75), means=dict(means=True),
-                           minus=dict(dt=-5), plus=dict(dt=5), s_minus=dict(ds=-5),
-                           s_plus=dict(ds=5), tight=dict(limit=.1),
-                           recent=dict(age=30), spacing=dict(spacing=100), low=dict(shrink=.5),
-                           high=dict(shrink=1.)).items():
-        shrink = opts.pop('shrink', .8)
-        other = cohort(calls, data, name, **opts)
-        log('membership', run=name, n=len(other), added=sorted(other.keys()-rows.keys()),
-            lost=sorted(rows.keys()-other.keys()))
-        reruns[name] = score(name, other, shrink)
-
-    for b, result in enumerate(results):
-        summarize(rows, b, result, maxima, earlier[b], {k: v[b] for k, v in reruns.items()})
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("retagged_csv", type=Path)
+    args = parser.parse_args()
+    streams = read(args.retagged_csv)
+    for width_ms in (5, 3, 7):
+        print(f"Fourth window ±{width_ms} ms")
+        score(streams, width_ms / 1000)
 
 
-RIVALS = ('H', 'K', 'mean', 'constant', 'unsigned', 'm', 'x', 'sign',
-          'current', 'reference', 'time', 'count', 'fixed', 'growing', 'proportional',
-          'introduced', 'direction', 'shared', 'discarded', 'average', 'stronger', 'change', 'size', 'rate', 'pace')
-
-
-def by_direction(delta, gains):
-    return subsets(np.sign(delta), gains, ('negative', 'zero', 'positive'), -1)
-
-
-def subsets(labels, gains, names, start=0):
-    result = {}
-    for value, name in enumerate(names, start):
-        subset = gains[labels == value]
-        result[name+'_n'] = len(subset)
-        result[name+'_gain'] = subset.mean() if len(subset) else None
-    return result
-
-
-def single_wins(dates, model, current, reference):
-    wins = np.zeros(model.shape[1], dtype=int)
-    for idx in groups(dates).values():
-        best = np.minimum(current[idx].mean(axis=0), reference[idx].mean(axis=0))
-        wins += best-model[idx].mean(axis=0) > EPS
-    return wins
-
-
-def summarize(rows, b, result, maxima, earlier, reruns):
-    tags, dates, *_, current, previous, elapsed, n = inputs(rows)
-    delta = current-previous
-    mae_scores, gains, overall, unsupported, wins = result
-    dg, tg = groups(dates), groups(tags)
-    counts = {d: len(idx) for d, idx in dg.items()}
-    for i, gain in enumerate(overall):
-        losses = select(mae_scores, i)
-        baseline = losses['baseline']
-        controls = {k: baseline-v for k, v in losses.items() if k not in ('model', 'baseline')}
-        by_date = {d: gains[idx, i].mean() for d, idx in dg.items()}
-        by_tag = {t: gains[idx, i].mean() for t, idx in tg.items()}
-        omit = {d: np.mean([v for k, v in by_date.items() if k != d]) for d in counts}
-        checks = {k: v[i] for k, v in reruns.items()}
-        g = gains[:, i]
-        ratio = relative(gain, baseline)
-        fraction, local = fractions(maxima, b, ratio)
-        decision = verdict(len(counts) != 3 or min(counts.values()) < 2 or unsupported[i],
-                           gain, baseline, [controls[k] for k in RIVALS],
-                           [earlier[i], controls['shift']],
-                           [g.mean(), *by_date.values(), *checks.values()], fraction)
-        log('summary', batch=b+1, cycle=i+1, global_id=2000*b+i+1,
-            batch_rotation=local, shifted=controls['shift'], unsupported=unsupported[i],
-            feature=FEATURES[i//200], mode=MODES[i//20%10],
-            measure=MEASURES[i//5%4], window=SPANS[i%5], relative=ratio,
-            counts=counts, **by_direction(delta[:, i//200], g),
-            **subsets(n > 0, g, ('clear', 'interrupted')),
-            mae=losses, gain=gain, controls=controls, earlier=earlier[i],
-            margin=gain-max(controls['current'], controls['reference']), single_dates=wins[i],
-            dates=by_date, tags=by_tag, omitted=omit, equal_call=g.mean(), reruns=checks,
-            rotation=fraction, verdict=decision, case_gains=g,
-            best=list(rows)[g.argmax()], worst=list(rows)[g.argmin()],
-            wtl=[sum(g > EPS), sum(abs(g) <= EPS), sum(g < -EPS)])
-
-
-if __name__ == '__main__':
-    main(Path(sys.argv[1]))
+if __name__ == "__main__":
+    main()

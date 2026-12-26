@@ -36,7 +36,7 @@
 
 ## Intervening calls and movement
 
-[T-3597 results](../theories/failed/paired-interruption.md) · [Plan](paired-interruption-plan.md) · [Gulf of Mexico search](paired-interruption-archive.md) · [Ten tables](paired-interruption-results/)
+[T-3597 results](../theories/failed/paired-interruption.md) · [Plan](paired-intervening-plan.md) · [Gulf of Mexico search](paired-interruption-archive.md) · [Ten tables](paired-interruption-results/)
 
 Use the [paired swing download](#paired-swing) with the S19A CSV and
 S06 v2 `sw15_<tag>prh10.mat` for 078a, 078c, 090a, 090b, 091a and 091b
@@ -45,7 +45,7 @@ NumPy 2.5.5 and SciPy 1.18.1. No manual matching.
 
 ```sh
 python3 -I experiments/test_paired_interruption.py
-python3 -I experiments/paired_interruption.py "$D" > interruption.jsonl
+python3 -I experiments/paired_intervening.py "$D" > interruption.jsonl
 python3 -I experiments/paired_interruption_table.py interruption-tables < interruption.jsonl
 python3 -I experiments/paired_interruption_overlap.py < interruption.jsonl
 diff -ru experiments/paired-interruption-results interruption-tables

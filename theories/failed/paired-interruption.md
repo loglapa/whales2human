@@ -1,6 +1,6 @@
 # T-3597 · Do intervening calls reduce the predictive contribution of earlier timing?
 
-27 December 2026 · @loglapa with Codex · [Frozen plan](../../experiments/paired-interruption-plan.md) · [Replay](../../experiments/README.md#intervening-calls-and-movement)
+27 December 2026 · @loglapa with Codex · [Frozen plan](../../experiments/paired-intervening-plan.md) · [Replay](../../experiments/README.md#intervening-calls-and-movement)
 
 **No forecast passed.** The largest apparent improvement came from
 predicting four seconds of upward travel. The rule gained 7.64 mm

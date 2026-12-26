@@ -1,11 +1,11 @@
-"""Synthetic checks for paired_interruption.py. Run directly with python -I."""
+"""Synthetic checks for paired_intervening.py. Run directly with python -I."""
 from pathlib import Path
 import runpy
 import unittest
 
 import numpy as np
 
-p = runpy.run_path(str(Path(__file__).with_name('paired_interruption.py')))
+p = runpy.run_path(str(Path(__file__).with_name('paired_intervening.py')))
 D = p['D']
 
 
