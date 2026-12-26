@@ -60742,3 +60742,27 @@ python3 experiments/adeon/hatteras-from-sound/check.py
 
 It makes the pairs again from our tracks, sets them beside the table of T-1976 and prints the numbers posted on [#2969](https://github.com/DenisSergeevitch/whales2human/pull/2969) beside the new ones. Expect **ALL AGREE: 36 of 36 posted lines**.
 
+
+## Placement of intervening clicks
+
+[T-3611 results](../theories/failed/paired-lateweight.md) · [Frozen plan](paired-lateweight-plan.md) · [Tables](paired-lateweight-results/)
+
+Use the [paired swing download](#paired-swing) with the S19A CSV and
+S06 v2 `sw15_<tag>prh10.mat` for 078a, 078c, 090a, 090b, 091a and 091b
+flat in external directory D. Seven hashes checked. Python 3.13.18,
+NumPy 2.5.5 and SciPy 1.18.1. No manual matching.
+
+```sh
+python3 -I experiments/test_paired_lateweight.py
+python3 -I experiments/paired_lateweight.py "$D" > lateweight.jsonl
+python3 -I experiments/paired_lateweight_table.py lateweight-tables < lateweight.jsonl
+diff -ru experiments/paired-lateweight-results lateweight-tables
+```
+
+Expect 18 tests, 20,000 planted checks, 68 main cases and 999 rotations.
+ID 2729 gains 0.02228 m. Tables use five significant digits. Gains
+are reductions in absolute error from projecting recent speed in metres.
+Clear denotes L ≤ I, including empty intervals. Interrupted denotes
+L > I. The columns mae_uniform, mae_mirror and mae_calls respectively
+use equal click weights, reversed placement and counts of starts.
+See the plan for controls and sensitivity runs.
