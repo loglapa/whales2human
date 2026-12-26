@@ -60818,6 +60818,7 @@ NumPy 2.5.5 and SciPy 1.18.1. No manual matching.
 ```sh
 python3 -I experiments/test_paired_lateweight.py
 python3 -I experiments/paired_lateweight.py "$D" > lateweight.jsonl
+python3 -I experiments/paired_lateweight_subset.py < lateweight.jsonl
 python3 -I experiments/paired_lateweight_table.py lateweight-tables < lateweight.jsonl
 diff -ru experiments/paired-lateweight-results lateweight-tables
 ```
