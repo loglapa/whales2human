@@ -44,6 +44,8 @@ def emit(raw):
 def cutoff(values):
     # Earliest-first packs the maximum number of separated ticks, so count is monotone.
     levels = np.unique(values[values > 0])
+    if not levels.size:
+        return np.nextafter(0., np.inf), 0, None
     levels = np.append(levels, np.nextafter(levels[-1], np.inf))
     lo, hi = -1, len(levels) - 1
     def alarms(i):
@@ -59,6 +61,16 @@ def cutoff(values):
     return levels[hi], alarms(hi), alarms(lo) if lo >= 0 else None
 
 
+def latency_ms(samples):
+    return np.round(np.percentile(samples, (50, 90)) / 16, 3).tolist() if samples.size else []
+
+
+def check_empty():
+    assert cutoff(np.zeros((1, 128))) == (np.nextafter(0., np.inf), 0, None)
+    assert latency_ms(np.array([])) == []
+    assert latency_ms(np.array([16, 32])) == [1.5, 1.9]
+
+
 def read(root, split, n):
     x, centers, labels = [], [], []
     for i in range(n):
@@ -71,6 +83,7 @@ def read(root, split, n):
 
 
 def main():
+    check_empty()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path, help="Directory produced by run.py --trace")
     root = parser.parse_args().trace
@@ -106,7 +119,7 @@ def main():
                      repeats=(extra & alerts[0, :, :, None, :]).sum(),
                      mixed_hit=(good.any(1) != good.all(1)).sum(),
                      mixed_good=(unique.any(1) != unique.all(1)).sum(),
-                     latency_ms=np.round(np.percentile(first[good], (50, 90)) / 16, 3).tolist())
+                     latency_ms=latency_ms(first[good]))
         for key, value in check.items():
             assert value == ref[name][key], (name, key, value)
         print(name, "timely, paired successes", good.sum(), unique.sum(),
