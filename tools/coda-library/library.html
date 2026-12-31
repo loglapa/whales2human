@@ -553,9 +553,9 @@ function trackpad(node,transform){
 const $=id=>document.getElementById(id), write=(id,s)=>$(id).textContent=s
 const audio=new Audio(), fmt=n=>n.toLocaleString('en-US'), trust={lead:'Unreviewed',labelled:'Expert label',likely:'Likely',weak:'Weak'}
 audio.addEventListener('play',()=>{encounter.stop();stopNeighbor()})
-const callerLabels={focal_and_other:'Tag wearer + another caller',expert_overlap:'Expert-marked overlap',review_pair:'Possible pair',review_mixed:'Mixed clicks to review',undetermined:'Caller count unknown',possible_duplicate:'Possible duplicate'}
+const callerLabels={focal_and_other:'Focal and other annotations',expert_overlap:'Expert-marked overlap',review_pair:'Possible pair',review_mixed:'Mixed clicks to review',undetermined:'Caller count unknown',possible_duplicate:'Possible duplicate'}
 const callerWhy={
- focal_and_other:'The source labels assign overlapping calls to the tagged whale and another whale.',
+ focal_and_other:'The source marks overlapping calls as focal and other. Caller identities remain unresolved.',
  expert_overlap:'Two expert-marked trains overlap. The labels do not establish two different callers.',
  review_pair:'Two interleaved click trains differ in sound. Check for echoes or other species.',
  review_mixed:'Additional clicks or overlapping candidates need review. The source count is uncertain.',
@@ -652,10 +652,11 @@ function callerPanel(r,s){
  actions.replaceChildren()
  write('callerTitle',callerLabels[r.frame]||'Caller evidence unavailable')
  write('callerWhy',callerWhy[r.frame]||'')
- const source=f.caller_label==='focal'?'Tag wearer calling':f.caller_label==='other'?'Non-wearer calling':''
+ const tagAnnotation=String(r.id).startsWith('coda-s19a-')
+ const source=tagAnnotation ? 'Annotation: '+(f.caller_label||'unmarked')+' · Caller unresolved' : f.caller_label==='focal'?'Tag wearer calling':f.caller_label==='other'?'Non-wearer calling':''
  const scan={held:'Audio on hold',unavailable:'No local audio',partial:'Short excerpt',altered_copy:'Altered copy excluded',outside_file:'Outside recording',scanned:'2 s audio checked'}
  const signal={split_pair:'Interleaved pair flagged',extra_transients:'Extra transients flagged'}
- write('callerMeta',[source,f.whale&&f.whale!=='UNID'?'Caller '+f.whale:'',f.tag_wearer?'Tag on '+f.tag_wearer:'',f.unit?'Unit '+f.unit:'',s.depth_m?'Tag depth '+s.depth_m+' m':'',f.diving,scan[f.frame_audio],signal[f.frame_signal]].filter(Boolean).join(' · '))
+ write('callerMeta',[source,!tagAnnotation&&f.whale&&f.whale!=='UNID'?'Caller '+f.whale:'',f.tag_wearer?(tagAnnotation?'Tag annotation: ':'Tag on ')+f.tag_wearer:'',f.unit?'Unit '+f.unit:'',s.depth_m?'Tag depth '+s.depth_m+' m':'',f.diving,scan[f.frame_audio],signal[f.frame_signal]].filter(Boolean).join(' · '))
  write('pairKey',s.partnerTimes&&!s.reason?'Blue ticks below mark the paired entry. Gold ticks above mark this entry.':'')
  const target=f.possible_duplicate_of||f.partner_id
  const partner=target&&rows.find(x=>x.id===target)

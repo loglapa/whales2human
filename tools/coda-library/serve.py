@@ -54,7 +54,7 @@ def tags(path):
                        level='A', place='Dominica', recorder='whale tag 2014-2016',
                        sources=f'S19A line {line}', rhythm=item['guy_coda_type'],
                        caller_label=role, tag_wearer=item['Name'], unit=item['Unit'],
-                       whale=item['Name'] if role == 'focal' else '',
+                       whale='',  # S19A role annotations alone cannot identify a caller.
                        click_times_s=' '.join(f'{t:.8f}' for t in times),
                        note=note)
 
