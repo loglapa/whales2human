@@ -64,7 +64,7 @@ The one that is left is a slip in the table of that audit. The first run had sho
 - Keep the number types of the published file (`loadmat(..., mat_dtype=True)`): a few programs read a file without scipy and check them.
 - A program that takes the hash of an input with another program, such as `shasum`, stops on the corrected file. It is listed under `stops`. To tell such cases apart, add a correction that holds the same files saved again: whatever changes on it is not about the data.
 - Two different errors can cancel in one output. `same` is about what is printed, not about every value on the way.
-- Memory: a command that loads a large table needs it for each of the `--jobs`.
+- Memory: a command that loads a large table needs it for each of the `--jobs`. The runner itself needs little. Until 31 December 2026 it kept the packed repository in memory for the whole run and took 2.6 GB at its peak.
 - Standard library only, Python 3.11 or later, as for the rest of the repository. The programs need their own libraries.
 
 ## Check from the repository root

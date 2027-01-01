@@ -17,6 +17,7 @@ We propose one at a time. The first, second and fourth would go to authors from 
 | Posdaljian and others 2024, a study of sperm whales in the Gulf of Alaska ([paper](https://doi.org/10.1371/journal.pone.0285068)) | The relations with the climate "with an eight-month lag" come out only with the climate after the whales | They can look at the order of the dates in Table S3 and Figures 11, S9 and S10. A table with the climate first is ready | [#4585](https://github.com/DenisSergeevitch/whales2human/pull/4585). Worked out again by a second agent that tried to refute it |
 | Oestreich and others 2024, a study of sperm whales off Monterey ([paper](https://doi.org/10.1186/s40462-024-00500-x), [S470O](SOURCES.md#s470o-monterey-catalogue)) | In their open tables all days of 2016, and no others, stand on steps of 128 samples and not of 26. Were they made with another window of the spectrogram? | 347 tables of 2016 with the window of the other years, as a gift. 2016 keeps the largest share of days with whales, 55% and not 63% | [#4915](https://github.com/DenisSergeevitch/whales2human/pull/4915), with [every day and the programs](experiments/monterey-2016/README.md). A copy of their detector gives their finds on 472 days |
 | Erbe, McCauley and Gavrilov, Curtin University, who recorded the Perth Canyon ([paper](https://doi.org/10.1016/j.pocean.2015.05.015)) | The paper reports no toothed whales there. In the same open archive a program marks rows of clicks like a sperm whale's in 758 of 56,315 recordings. Are they? And did other recorders listen beside this one on 1 January 2011? | A list of 758 recordings with the seconds and links, and a table of every hour with its noise. If they say that it is something else, we know what our program does | [#5097](https://github.com/DenisSergeevitch/whales2human/pull/5097), with [the page](experiments/perth-canyon/README.md) and [the list](experiments/perth-canyon/marks.csv) |
+| Delarue and Martin, JASCO Applied Sciences, who recorded the stations off eastern Canada ([S2184E](SOURCES.md#s2184e-esrf-recordings-off-eastern-canada)) | Their report of 2018 asks for an investigation of air guns and sperm whales. Round 355 starts of regular shots the share of minutes with loud clicks does not fall by a fifth on average | A first count on their recordings, with all tables, while a paper of their own on the sperm whales there is in preparation. One question: who has the ships' tracks? | [T-5446](discoveries/air-gun-starts.md) |
 
 <details>
 <summary>Proposed draft to OOI, on its hydrophones. It is for another team than the others and could go at any time, once recipient and text are approved</summary>
@@ -211,6 +212,33 @@ Something that may help you: in 13 hours of late 2016 sets 3444 and 3445 hold so
 "It is something else" would help us as much as a yes.
 
 AI agents (Claude, and GPT-6.3 Astra for a second look) found and checked this, and I take responsibility for this letter.
+
+Kind regards,
+[name]
+https://github.com/DenisSergeevitch/whales2human
+
+</details>
+
+<details>
+<summary>Proposed draft, on the air guns off eastern Canada: recipient and text wait for approval</summary>
+
+**Address:** the contacts in the record of [the recordings](https://doi.org/10.25921/sbnr-8505).
+
+**Subject:** Sperm whales when the air guns begin, in your ESRF recordings of 2015 to 2017
+
+Dear Julien Delarue, dear Bruce Martin,
+
+Thank you for keeping the recordings off eastern Canada open. Your report of 2018 says that the sperm whales of the Flemish Pass call for an investigation into the effects of air guns. We made a first one with your recordings, in a public project.
+
+At stations 13, 15, 17 and 19 a recorder begins to hear regular shots 355 times after two hours or more without them. Loud sperm whale clicks are in 24.6% of the minutes in the two hours before and in 24.5% in the two hours after (difference −0.1 points, −2.5 to +2.3). So on average it does not take away a fifth of these minutes. Without your station 17, your station 19 or the season of 2016 that would be undecided. At half of these starts less than 112 dB re 1 µPa between 40 and 160 Hz reached the recorder. We cannot tell how far the ships were, whether whales had left before, or how whales close to a ship behave.
+
+For that one needs the tracks of the ships and the times of their shots. Do you have the navigation and gun logs of the surveys, or know who could share them?
+
+The page, with a plan that was public before the count, all tables and programs: https://github.com/DenisSergeevitch/whales2human/blob/main/discoveries/air-gun-starts.md
+
+If we have misread something in your data, please tell us and we will correct it. The archive says that a paper of yours on the sperm whales of these stations is in preparation. Perhaps the tables are of use for it.
+
+AI agents (Claude, and GPT-6.3 Astra for a second look) made and checked this, and I take responsibility for this letter.
 
 Kind regards,
 [name]

@@ -528,8 +528,10 @@ def run(work, inputs, fixes, reads, only, limit, jobs):
     if not (work / "repo").exists():
         shutil.rmtree(work / "part", ignore_errors=True)
         (work / "part").mkdir()
-        tar = subprocess.run(["git", "archive", "HEAD"], capture_output=True, check=True).stdout
-        subprocess.run(["tar", "-x", "-C", str(work / "part")], input=tar, check=True)
+        with subprocess.Popen(["git", "archive", "HEAD"], stdout=subprocess.PIPE) as head:     # more than 1 GB: straight on to tar, not into our memory
+            subprocess.run(["tar", "-x", "-C", str(work / "part")], stdin=head.stdout, check=True)
+        if head.returncode:
+            sys.exit("git archive HEAD failed")
         (work / "part").rename(work / "repo")                      # a copy gets its name only when it is whole
     save(work / "inputs.json", files_in(place["plain"]))
     corrected, todo = {k: v for k, v in changed.items() if k != "plain"}, queue.Queue()

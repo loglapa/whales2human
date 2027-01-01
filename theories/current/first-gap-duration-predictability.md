@@ -65,6 +65,8 @@ Across `N = 31,905` codas in 12 non-overlapping cohorts, primary `(Date, nClicks
 
 ## Limits & next step
 
+[Holding out whole catalogues](../../experiments/gap-catalogue/README.md) gave mean absolute error 0.24363 in cohort r with random effects and 0.24259 with equal catalogue weights. The small advantage reversed under some single omissions. The positive direction travels more reliably than the magnitude across these four collections.
+
 - **Retrospective catalogue reanalysis:** All five datasets are familiar public catalogues (`S19A` overlaps `S01` and is therefore kept strictly separate from the 12-cohort meta-analysis).
 - **Selected sample:** These scores are retrospective. Within the selected codas, prediction without `nClicks` (`R^2_LODO,uncond` median `+0.1256`) is substantially weaker than length-conditioned predictability (`R^2_LODO` median `+0.3079`) whenever `ICI_1` trades off against click count.
 - **Next test:** Evaluate opening-gap tempo vs click-count forecasting jointly on unseen, caller-attributed multi-tag deployments where acoustic timing precision and click-count boundaries are independently verified.

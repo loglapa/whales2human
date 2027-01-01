@@ -1,4 +1,4 @@
-"""Checks rerun.py on a small made-up repository, and that it and our two audits leave folders alone that they did not make. Run from
+"""Checks rerun.py on a small made-up repository, and that it and our three audits leave folders alone that they did not make. Run from
 anywhere: python3 tools/test_rerun.py [--unfenced]"""
 import csv
 import hashlib
@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().with_name("rerun.py")
-FAULT, OFF = (TOOL.parents[1] / "experiments" / n / "audit.py" for n in ("fault-audit", "off-whale-audit"))
+FAULT, OFF, MOVED = (TOOL.parents[1] / "experiments" / n for n in ("fault-audit/audit.py", "off-whale-audit/audit.py", "no-answer/again.py"))
 GOOD, OTHER, FIXED = "1\n2\n3\n", "7\n8\n", "1\n2\n4.0\n"
 HASH = hashlib.sha256(GOOD.encode()).hexdigest()
 PROGRAMS = {
@@ -197,11 +197,14 @@ with tempfile.TemporaryDirectory() as t, keychain(Path(t).resolve()) as (home, c
     fix, mark = [f"fixed={fixed}", *sys.argv[1:]], "made-by.txt"
     calls = {"runner": lambda d: run("run", d, inputs, *fix), "fault audit": lambda d: start(FAULT, "run", inputs, d),
              "off-whale audit": lambda d: start(OFF, "run", inputs, inputs, d), "its table": lambda d: start(OFF, "table", d),
-             "its copy": lambda d: start(OFF.with_name("cut.py"), "make", inputs, d)}
+             "its copy": lambda d: start(OFF.with_name("cut.py"), "make", inputs, d),
+             "moved tables": lambda d: start(MOVED, "run", "plain", d, inputs, t / "laid", "--jobs", "1")}         # no program here reads the two tables of this audit
+    (t / "laid").mkdir()
     plain = {"w0/OUT/notes.txt": "keep", "w0/repo/notes.txt": "keep", "inputs.json": '["keep"]', "commands.csv": "keep"}
     result = {"page": "page.md", "line": 3, "steps": [{"id": [0]}]}
     for n, more in enumerate(({}, {"runs/notes.txt": "keep"}, {"runs/0000.json": '{"loss": 1}', "changed.json": '{"plain": []}', "plain.hashes": "{}"},
-                              {"runs/0000.json": json.dumps(result), "changed.json": '["keep"]'}, {"runs/notes.txt": "keep", mark: "keep"})):
+                              {"runs/0000.json": json.dumps(result), "changed.json": '["keep"]'}, {"runs/notes.txt": "keep", mark: "keep"},
+                              {"part/notes.txt": "keep", "in/plain/notes.txt": "keep"})):
         for f, text in (plain | more).items():
             (t / f"mine{n}" / f).parent.mkdir(parents=True, exist_ok=True)
             (t / f"mine{n}" / f).write_text(text)
@@ -270,14 +273,57 @@ with tempfile.TemporaryDirectory() as t, keychain(Path(t).resolve()) as (home, c
     (work / "fixed.hashes").write_text(whole["fixed.hashes"])
     assert "a new name" in run("run", work, inputs, f"fixed={nothing}", *fix[1:]).stderr and held(work / "in") == {k[3:]: x for k, x in whole.items() if k.startswith("in/")}
 
-    # The two audits take a new folder and their own, by the mark alone
-    for name in ("fault audit", "off-whale audit"):
+    # The three audits take a new folder and their own, by the mark alone
+    for name in ("fault audit", "off-whale audit", "moved tables"):
         d = t / name.replace(" ", "-")
         for _ in range(2):
             r = calls[name](d)
-            assert r.returncode == 0 and "0 blocks to run" in r.stdout and (d / mark).exists(), (name, r)
+            assert r.returncode == 0 and ("0 blocks to run" in r.stdout or "0 to look at" in r.stdout) and (d / mark).exists(), (name, r)
         assert "Take a new folder" in run("run", d, inputs, *fix).stderr and "Take a new folder" in calls[name](work).stderr, name
         (d / mark).unlink()
         before = held(d)
         assert "Take a new folder" in calls[name](d).stderr and held(d) == before, name
+
+    # The third makes its copies of the repository in a new folder each time. What the reader has put at `part` stays, here if they succeed and below if not
+    own = t / "own"
+    assert calls["moved tables"](own).returncode == 0
+    full = held(own)
+    for d in (own, own / "w0"):
+        shutil.rmtree(d / "repo")
+        (d / "part").mkdir()
+        (d / "part/notes.txt").write_text("keep")
+    kept = held(own)
+    r = calls["moved tables"](own)
+    assert r.returncode == 0 and texts(own / "repo") and held(own) == full | kept, r
+
+    # The packed repository goes straight on to tar. Until 31 December 2026 the runner and the three audits kept all of it in memory for the whole run
+    PEAK = "import resource,runpy,sys\nsys.argv=sys.argv[1:]\ntry: runpy.run_path(sys.argv[0],run_name='__main__')\nfinally: print('peak',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)"
+    short = {"runner": lambda d: run("run", d, inputs, *fix, "--only", "mean"), **{k: calls[k] for k in ("fault audit", "off-whale audit", "moved tables")}}
+    bare, peak = start, {}
+    start = lambda *a: bare("-c", PEAK, *a)
+    for size in (0, 10 ** 8):
+        (repo / "big.bin").write_bytes(bytes(size))
+        for c in (["add", "-A"], ["commit", "-qm", "x"]):
+            subprocess.run(git + c, cwd=repo, check=True)
+        for name, call in short.items():
+            d = t / f"{name}-{size}".replace(" ", "-")
+            r = call(d)
+            assert r.returncode == 0 and (d / "repo/big.bin").stat().st_size == size, (name, r)
+            peak[name, size] = int(r.stdout.split()[-1])
+    unit = 1 if sys.platform == "darwin" else 1024                # of ru_maxrss, in bytes
+    assert all((peak[name, 10 ** 8] - peak[name, 0]) * unit < 10 ** 8 / 4 for name in short), peak
+    start = bare
+
+    # If git cannot pack it, all four stop, and no half copy gets the name of a whole one
+    shutil.rmtree(repo / ".git")
+    for c in (["init", "-q"], ["add", "-A"]):                      # nothing is committed, so there is no HEAD
+        subprocess.run(git + c, cwd=repo, check=True)
+    for name, call in short.items():
+        d = t / f"{name}-unborn".replace(" ", "-")
+        r = call(d)
+        assert r.returncode and d.exists() and not (d / "repo").exists(), (name, r)
+    shutil.rmtree(own / "repo")
+    before = held(own)
+    r = calls["moved tables"](own)
+    assert r.returncode and before["part/notes.txt"] == before["w0/part/notes.txt"] == "keep" and held(own) == before, r
 print("ok")
