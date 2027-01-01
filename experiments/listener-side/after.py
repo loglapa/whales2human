@@ -100,7 +100,7 @@ s.STOP_078C = 36143.0
 whole = dict(tags, **{"078c": s.Tag(data, "078c")})
 for skip in (0, 9, 13, 17):
     s.to_date = lambda tag, t, skip=skip: there(tag, t) + (skip if tag == "078c" and t > 16346 else 0)
-    s.from_date = lambda tag, t, skip=skip: back(tag, t) - (skip if tag == "078c" and back(tag, t) > 16346 + skip else 0)
+    s.from_date = lambda tag, t, skip=skip: s.from_date_with_skip(tag, t, skip)
     g = s.cases(data, whole, collections.Counter())
     line(f"skip {skip} s", g)
     q = [c for c in g if c["speed"] < .5]

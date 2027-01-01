@@ -78,9 +78,9 @@ class Tag:
         return self.i(t + DELAY + HORIZON + VISIT) < self.n
 
     def gone(self, t):
-        """No visit of 5 s or more at 10 m or less begins, or goes on, from 60 s to 21 min after t"""
+        """No five consecutive seconds at 10 m or less inside the scoring window"""
         a, b = self.i(t + DELAY), self.i(t + DELAY + HORIZON)
-        return int(not any(min(y, b) > max(x, a) and y - max(x, a) >= VISIT * FS for x, y in self.visits if x < b))
+        return int(not any(min(y, b) - max(x, a) >= VISIT * FS for x, y in self.visits if x < b))
 
 
 def to_date(tag, t):
@@ -89,7 +89,17 @@ def to_date(tag, t):
 
 def from_date(tag, t):
     t = t - CLOCK[tag][0]
-    return t + LOST if tag == "091a" and t + LOST < SKIP_091A else t
+    if tag == "091a" and t < SKIP_091A:
+        return t + LOST if t < SKIP_091A - LOST else None
+    return t
+
+
+def from_date_with_skip(tag, t, skip, inverse=from_date):
+    """Inverse of the 078c sensitivity clock, whose jump is after 16346."""
+    local = inverse(tag, t)
+    if tag == "078c" and local > 16346:
+        return local - skip if local > 16346 + skip else None
+    return local
 
 
 def cases(data, tags, count, outcome=True):
@@ -120,12 +130,19 @@ def cases(data, tags, count, outcome=True):
         if t1 < 65 or not tags[a].covers(t5):
             count["- caller's record too short"] += 1
             continue
-        count["caller codas"] += 1
         own = tags[a].state(t1 - 1)
+        if own is None:
+            count["- caller state unavailable"] += 1
+            continue
+        count["caller codas"] += 1
         for b in sorted(CLOCK):
             if b[:3] != a[:3] or b == a:
                 continue
-            s = tags[b].state(from_date(b, to_date(a, t1)) - 1)
+            local = from_date(b, to_date(a, t1))
+            if local is None:
+                count["- companion clock gap"] += 1
+                continue
+            s = tags[b].state(local - 1)
             if s is None:
                 count["- companion's tag not on"] += 1
                 continue
@@ -229,7 +246,7 @@ def coverage(cs):
 
 
 def power(cs, rounds=2000):
-    """Outcomes made up on the real predictors: one draw for each block of a caller, so that its codas share their fate"""
+    """Outcomes made up on the real predictors: one uniform draw per caller block, with case-specific thresholds that can yield different outcomes"""
     rng = np.random.default_rng(20270101)
     for name, p_fast, p_slow in (("nothing", .5, .5), ("half of W02", .75, .4), ("W02 as published for deep first calls", .95, .08)):
         for sink in (0, 1.5):
