@@ -7,7 +7,7 @@ Only the standard library.
 """
 import csv, gzip, io, math, subprocess, sys
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 
 AT = 'ceccb33f59'
 
@@ -34,7 +34,9 @@ def spot(r):
 
 
 def hours(stamp):
-    return datetime.strptime(stamp, '%Y%m%dT%H%M%S').timestamp() / 3600
+    # Recording times share one clock, independent of local daylight saving.
+    dt = datetime.strptime(stamp, '%Y%m%dT%H%M%S')
+    return dt.replace(tzinfo=timezone.utc).timestamp() / 3600
 
 
 def gulf(repo):
