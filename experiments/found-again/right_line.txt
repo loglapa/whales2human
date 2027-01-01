@@ -79,9 +79,9 @@ T-4607 FIND, US Atlantic
  version 4, more found than version 3 less those 40 ms up, right rule: +18.1 (+11.0 to +26.7)
  mended, more found than version 3 less those 40 ms up, old rule: +15.0 (+8.7 to +23.8)
  mended, more found than version 3 less those 40 ms up, right rule: +21.4 (+15.2 to +29.6)
- places that voted: in 0 of 739 minutes the echoes that the four give to one whale fit no straight line, so they are most likely from several. Found there: version 3 old rule 0, right rule 0, version 4 old rule 0, right rule 0, mended old rule 0, right rule 0
+ places that voted: in 0 of 739 minutes the echoes that the four give to one whale had no majority fit on the slope grid (-2 to 2 ms/s in 0.05 ms/s steps). Found there: version 3 old rule 0, right rule 0, version 4 old rule 0, right rule 0, mended old rule 0, right rule 0
    in the other 739: version 3 old rule 239 = 32.3, right rule 290 = 39.2, version 4 old rule 336 = 45.5, right rule 427 = 57.8, mended old rule 357 = 48.3, right rule 451 = 61.0
- Gulf of Maine: in 12 of 78 minutes the echoes that the four give to one whale fit no straight line, so they are most likely from several. Found there: version 3 old rule 6, right rule 0, version 4 old rule 7, right rule 0, mended old rule 7, right rule 0
+ Gulf of Maine: in 12 of 78 minutes the echoes that the four give to one whale had no majority fit on the slope grid (-2 to 2 ms/s in 0.05 ms/s steps). Found there: version 3 old rule 6, right rule 0, version 4 old rule 7, right rule 0, mended old rule 7, right rule 0
    in the other 66: version 3 old rule 23 = 34.8, right rule 21 = 31.8, version 4 old rule 40 = 60.6, right rule 29 = 43.9, mended old rule 40 = 60.6, right rule 29 = 43.9
 
 T-4607 THE SAME RELIABILITY
@@ -103,7 +103,7 @@ T-4607 DISTANCE, Blake, Savannah, Wilmington, places that voted
  mended, right rule: 102 of 161 whales; rank tie +0.74 (+0.51 to +0.87, 2,000 draws); within a factor of 1.5: assumed depth 39.2 (24.5 to 51.7), learned 70.6 (56.8 to 82.3), always 2.31 km 65.7 (50.6 to 78.4); learned less assumed +31.4 (+17.2 to +47.0), learned less always +4.9 (-9.6 to +20.9)
 
 T-4255, version 3 of that day, both looks; old rule beside the published table, minutes that differ: 3
- in 11 of 2187 minutes the echoes fit no straight line; found there: old rule 0, right rule 0
+ in 11 of 2187 minutes the echoes had no majority fit on the slope grid (-2 to 2 ms/s in 0.05 ms/s steps); found there: old rule 0, right rule 0
  whale-minutes found: old rule 790 of 2187 = 36.1 of 100 (32.3 to 40.1), 123 recordings, 94 days | right rule 865 of 2187 = 39.6 of 100 (35.7 to 43.5), 123 recordings, 94 days
  40 ms up: old rule 68 of 2187 = 3.1 of 100 (2.1 to 4.1), 123 recordings, 94 days | right rule 56 of 2187 = 2.6 of 100 (1.6 to 3.5), 123 recordings, 94 days
  40 ms down: old rule 27 of 2187 = 1.2 of 100 (0.6 to 1.9), 123 recordings, 94 days | right rule 16 of 2187 = 0.7 of 100 (0.3 to 1.2), 123 recordings, 94 days

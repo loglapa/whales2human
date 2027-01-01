@@ -41,7 +41,7 @@ def mark(M, L, E, name):
 
 
 def mixed(E, r):
-    """no straight line at all, with a slope up to 2 ms a second, comes within 4 ms of half of these echoes: then they are hardly those of one whale"""
+    """True if no tested slope (-2 to 2 ms/s in 0.05 ms/s steps) fits a strict majority with absolute delay errors below 4 ms."""
     k = np.abs(E[0] - float(r["mid"])) < 30; t, g = E[0][k] - float(r["mid"]), E[1][k]; n = len(g) // 2 + 1; return min((lambda q: (q[n - 1:] - q[:len(q) - n + 1]).min())(np.sort(g - a * t)) for a in np.arange(-2, 2.01, .05)) / 2 >= NEAR
 
 
@@ -79,7 +79,7 @@ def version4():
     for n in N[1:]:
         for t, k in (("old", "o"), ("right", "r")): U = c4.Units(V, H(n, k), H(n, k + "u"), H("version 3", k), H("version 3", k + "u"), one); print(f" {n}, more found than version 3 less those 40 ms up, {t} rule: {c4.say(U.get(lambda x: 100 * (x[0] - x[1] - x[2] + x[3]) / np.maximum(x[4], 1e-9)), True)}")
     for t, R in (("places that voted", V), ("Gulf of Maine", [r for r in M if c4.place(r) not in c4.VOTE])):
-        X = [r for r in R if mixed(E[r["recording"], r["whale"]], r)]; print(f" {t}: in {len(X)} of {len(R)} minutes the echoes that the four give to one whale fit no straight line, so they are most likely from several. Found there: " + ", ".join(f"{n} old rule {sum(r[n, 'o'] for r in X):.0f}, right rule {sum(r[n, 'r'] for r in X):.0f}" for n in N))
+        X = [r for r in R if mixed(E[r["recording"], r["whale"]], r)]; print(f" {t}: in {len(X)} of {len(R)} minutes the echoes that the four give to one whale had no majority fit on the slope grid (-2 to 2 ms/s in 0.05 ms/s steps). Found there: " + ", ".join(f"{n} old rule {sum(r[n, 'o'] for r in X):.0f}, right rule {sum(r[n, 'r'] for r in X):.0f}" for n in N))
         Y = [r for r in R if r not in X]; print(f"   in the other {len(Y)}: " + ", ".join(f"{n} old rule {sum(r[n, 'o'] for r in Y):.0f} = {100 * np.mean([r[n, 'o'] for r in Y]):.1f}, right rule {sum(r[n, 'r'] for r in Y):.0f} = {100 * np.mean([r[n, 'r'] for r in Y]):.1f}" for n in N))
     print("\nT-4607 THE SAME RELIABILITY")
     for t, keep in (("places that voted", lambda p: p in c4.VOTE), ("Gulf of Maine", lambda p: p not in c4.VOTE)):
@@ -102,7 +102,7 @@ def four():
     for r in M: r["recording"] = f"{r['recorder']}_{r['stamp']}"
     mark(M, L, E, "two"); print("\nT-4255, version 3 of that day, both looks; old rule beside the published table, minutes that differ:", sum(int(r["found_twice"]) != r["two", "o"] for r in M))
     with gzip.GzipFile(HERE / "minutes-four.csv.gz", "wb", 9, mtime=0) as f: f.write(b"recording,whale,mid,old,right\n"); [f.write(f"{r['recording']},{r['whale']},{r['mid']},{r['two', 'o']:.0f},{r['two', 'r']:.0f}\n".encode()) for r in M]
-    K = [r for r in M if float(r["ms"]) >= 26]; o, r_ = (lambda r: r["two", "o"]), (lambda r: r["two", "r"]); X = [r for r in K if mixed(E[r['recording'], r['whale']], r)]; print(f" in {len(X)} of {len(K)} minutes the echoes fit no straight line; found there: old rule {sum(o(r) for r in X):.0f}, right rule {sum(r_(r) for r in X):.0f}"); both = lambda t, R: R and print(f" {t}: old rule {cf.say(cf.share(R, o, one))} | right rule {cf.say(cf.share(R, r_, one))}")
+    K = [r for r in M if float(r["ms"]) >= 26]; o, r_ = (lambda r: r["two", "o"]), (lambda r: r["two", "r"]); X = [r for r in K if mixed(E[r['recording'], r['whale']], r)]; print(f" in {len(X)} of {len(K)} minutes the echoes had no majority fit on the slope grid (-2 to 2 ms/s in 0.05 ms/s steps); found there: old rule {sum(o(r) for r in X):.0f}, right rule {sum(r_(r) for r in X):.0f}"); both = lambda t, R: R and print(f" {t}: old rule {cf.say(cf.share(R, o, one))} | right rule {cf.say(cf.share(R, r_, one))}")
     both("whale-minutes found", K); [both(f"40 ms {t}", [dict(r, **{}) | {("two", "o"): r["two", "o" + a], ("two", "r"): r["two", "r" + a]} for r in K]) for t, a in (("up", "u"), ("down", "d"))]
     print(f" of all {len(M)} minutes, those with an early echo as missed: right rule {sum(r['two', 'r'] for r in K):.0f} = {100 * sum(r['two', 'r'] for r in K) / len(M):.1f} of 100")
     for lo, hi in ((1, 1), (2, 3), (4, 6), (7, 99)): both(f"{lo} to {hi} whales at once", [r for r in K if lo <= int(r["whales"]) <= hi])
