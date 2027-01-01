@@ -1,0 +1,42 @@
+"""Synthetic CLI check for the joint Norway control. No source table needed."""
+import contextlib
+import csv
+import io
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import copies
+
+
+def main():
+    head = "ind sfromtot label ExposureType ClickN duration Focal".split()
+    at = {name: i for i, name in enumerate(head)}
+    rows = [[tag, str(t), "RC", exposure, str(n), "4", focal]
+            for tag, focal in (("a", "FALSE"), ("b", "TRUE"), ("c", "TRUE"))
+            for t, exposure, n in ((0, "BP", 10), (1, "CAS", 10),
+                                   (2, "BP", 4), (2, "BP", 4), (3, "BP", 10))]
+
+    def run(folder, args):
+        with patch.object(copies, "table", return_value=(head, rows, at)), \
+             patch.object(sys, "argv", ["copies.py", "fixture", folder, *args]), \
+             contextlib.redirect_stdout(io.StringIO()):
+            copies.main()
+        with (Path(folder)/"all"/"Supplement_data.csv").open(newline="") as stream:
+            result = list(csv.DictReader(stream))
+        assert len(result) == 12
+        assert len({(r["ind"], r["sfromtot"]) for r in result}) == 12
+        for field, mark, n in (("label", "weak", 1), ("ExposureType", "after", 2)):
+            assert Counter(r["ind"] for r in result if r[field] == mark) == dict.fromkeys("abc", n)
+
+    with tempfile.TemporaryDirectory() as folder:
+        run(folder, [])
+        for seed in range(1, 21):
+            run(folder, ["--control", str(seed)])
+
+
+if __name__ == "__main__":
+    main()

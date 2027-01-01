@@ -11,7 +11,8 @@ OUT/KIND/Supplement_data.csv for each KIND, all of them if none is named:
   single  a row with the tag, the start and the label of an earlier row is left out
   all     whales, trains, before and single together
 --control SEED: as much by lot instead. whales: two of the other 13 tags have FALSE, sw17_182a and sw17_186a TRUE. trains: as many regular trains
-of each tag are weak, or gone. before: as many BP rows of each tag are "after". For single there is none.
+of each tag are weak, or gone. before: as many BP rows of each tag are "after". For single there is none. The all control removes the same duplicates as all,
+then matches the per-tag train and BP counts among retained rows.
 Prints how many rows each copy changes, and its SHA-256."""
 import argparse, collections, hashlib, random, sys
 from pathlib import Path
@@ -44,7 +45,7 @@ def table(path):
     return head, rows, at
 
 
-def chosen(rows, at, seed=None):
+def chosen(rows, at, seed=None, *, combined=False):
     """For each kind the numbers of the rows that it concerns."""
     get = lambda r, c: r[at[c]].strip('"')
     tag, start = [get(r, "ind") for r in rows], [float(get(r, "sfromtot")) for r in rows]
@@ -65,9 +66,17 @@ def chosen(rows, at, seed=None):
     if seed is not None:
         draw = random.Random(seed)
         false = draw.sample(sorted(set(tag) - other), len(other))
-        many, late = collections.Counter(tag[i] for i in weak), collections.Counter(tag[i] for i in after)
-        weak = [i for t in sorted(set(tag)) for i in draw.sample([j for j in range(len(rows)) if tag[j] == t and label[j] == "RC"], many[t])]
-        after = [i for t in sorted(set(tag)) for i in draw.sample([j for j in range(len(rows)) if tag[j] == t and kind[j] == "BP"], late[t])]
+        # In the joint control, count and sample only rows that survive single.
+        keep = sorted(set(range(len(rows))) - set(twice)) if combined else range(len(rows))
+
+        def matched(indices, values, wanted):
+            selected = set(indices)
+            counts = collections.Counter(tag[i] for i in keep if i in selected)
+            return [i for t in sorted(set(tag)) for i in draw.sample(
+                [j for j in keep if tag[j] == t and values[j] == wanted], counts[t])]
+
+        weak = matched(weak, label, "RC")
+        after = matched(after, kind, "BP")
     focal = [i for i in range(len(rows)) if (get(rows[i], "Focal") == "TRUE") != (tag[i] not in false)]
     return {"whales": set(focal), "trains": set(weak), "gone": set(weak), "before": set(after), "single": set(twice)}
 
@@ -96,10 +105,10 @@ def main():
     if set(kinds) - set(KINDS) or (a.control is not None and "single" in kinds):
         p.error(f"KIND is one of {', '.join(KINDS)}, and single has no control")
     head, rows, at = table(a.table)
-    which = chosen(rows, at, a.control)
-    if a.control is not None:
-        which["single"] = set()
+    separate = chosen(rows, at, a.control)
     for kind in kinds:
+        which = (chosen(rows, at, a.control, combined=True)
+                 if kind == "all" and a.control is not None else separate)
         data = copy(head, rows, at, which, kind)
         to = a.out / kind / "Supplement_data.csv"
         to.parent.mkdir(parents=True, exist_ok=True)
