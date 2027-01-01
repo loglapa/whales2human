@@ -1,17 +1,17 @@
 """Do tests in plans merged since 24 December pass as often as promised? Repeats T-2563 on later plans.
 
 score.py table          the promise read from every row of promises.csv
-score.py power          what this comparison can see; uses the promises only
+score.py power          what this comparison can see; uses the promises as first read
 score.py check REPO     every quote stands in its plan, on its page and in the printed output at the commit of the frame
 score.py order REPO     which promises stood in the plan before its outcome was there
 score.py score [FILE]   the three questions of plan.md, and what is shown beside them
-score.py first          the same as first scored, with the three tests whose plans were in open requests on
-                        24 December. plan.md leaves such plans out, and I had overlooked them
+score.py first          the same as first scored, before the corrections in corrected.csv
+score.py agree          first and corrected rows score the same in either order, and the first as in first-score.txt
 
 FILE is outcomes.csv if not named. Reading of a promise and fit of the cut are those of
 ../promised-power/score.py, imported unchanged. Only the standard library.
 """
-import importlib.util, os, random, sys
+import importlib.util, os, random, re, subprocess, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
@@ -27,11 +27,29 @@ PLACE = {'elsewhere': .18, 'same place': .58, 'some new places': .59}
 FEW_TESTS, FEW_OWNERS = 15, 5
 
 
-def group(r, places={}):
-    if not places:
-        places.update({p['id']: p for p in S.rows('places.csv')})
-    seen, tested = (set(places[r['id']][k].split('; ')) for k in ('seen', 'tested'))
-    return 'same place' if tested <= seen else 'some new places' if tested & seen else 'elsewhere'
+def rows(name, first_score=False):
+    """a table, or the table as it stood at the first score: corrected.csv holds every change since"""
+    t = S.rows(name)
+    if first_score:
+        for c in S.rows('corrected.csv'):
+            if c['column'] == 'whole row':
+                t = [r for r in t if r['id'] != c['id']]
+            elif c['table'] == name:
+                next(r for r in t if r['id'] == c['id'])[c['column']] = c['was']
+    return placed(t, rows('places.csv', first_score)) if name == 'promises.csv' else t
+
+
+def placed(t, places):
+    """every promise carries its own place, so that two versions of a row cannot mix"""
+    where = {p['id']: [set(p[k].split('; ')) for k in ('seen', 'tested')] for p in places}
+    for r in t:
+        seen, tested = where[r['id']]
+        r['place'] = 'same place' if tested <= seen else 'some new places' if tested & seen else 'elsewhere'
+    return t
+
+
+def group(r):
+    return r['place']
 
 
 def at(r, f):
@@ -45,9 +63,12 @@ FORECASTS = {'promise': lambda r: S.read(r)[0], 'cut .368': lambda r: at(r, FROZ
 
 
 def grid(r, kept={}):
-    if r['id'] not in kept:
-        kept[r['id']] = [at(r, i / GRID) for i in range(GRID + 1)]
-    return kept[r['id']]
+    """kept by the curve itself and not by the id, since a corrected row has the id of the old one"""
+    w, _, curve = S.read(r)
+    k = bool(r['scale']), w, tuple(curve)
+    if k not in kept:
+        kept[k] = [at(r, i / GRID) for i in range(GRID + 1)]
+    return kept[k]
 
 
 def owners(t):
@@ -104,7 +125,7 @@ def say(name, t, draws=DRAWS):
 
 
 def table():
-    for r in S.rows('promises.csv'):
+    for r in rows('promises.csv'):
         w, how, c = S.read(r)
         print(f"{r['id']} #{r['pr']:<5}{w:.3f} {how:9}{group(r):16}", ' '.join(f'{g:.2f}:{p:.2f}' for g, p in c), '|', r['test'])
 
@@ -112,7 +133,7 @@ def table():
 def world(job, worlds=400, draws=400):
     """one line of the power table"""
     kept, f, spread = job
-    rs, rng, c, passes = S.rows('promises.csv'), random.Random(SEED), Counter(), 0
+    rs, rng, c, passes = rows('promises.csv', True), random.Random(SEED), Counter(), 0
     for _ in range(worlds):
         part = {o: min(max(f + rng.uniform(-spread, spread), 0), 1) for o in sorted({r['owner'] for r in rs})}
         t = [(r, rng.random() < at(r, part[r['owner']])) for r in rs if rng.random() < kept]
@@ -125,7 +146,7 @@ def world(job, worlds=400, draws=400):
 
 def places(job, worlds=400, draws=400):
     a, b = job
-    rs, rng, hit = S.rows('promises.csv'), random.Random(SEED), 0
+    rs, rng, hit = rows('promises.csv', True), random.Random(SEED), 0
     for _ in range(worlds):
         t = [(r, rng.random() < at(r, a if group(r) == 'elsewhere' else b)) for r in rs if group(r) != 'some new places']
         hit += middle(gap(t, draws, rng.random()))[0] > 0
@@ -133,7 +154,7 @@ def places(job, worlds=400, draws=400):
 
 
 def power():
-    rs = S.rows('promises.csv')
+    rs = rows('promises.csv', True)
     print(f'{len(rs)} tests of {len({r["plan"] for r in rs})} plans and {len({r["owner"] for r in rs})} owners, '
           f'{sum(S.read(r)[0] for r in rs):.1f} passes promised if all are scored')
     print('places:', dict(Counter(map(group, rs))), '| known:', dict(Counter(r['known'] for r in rs)))
@@ -159,13 +180,13 @@ def gap(t, draws=DRAWS, seed=SEED):
     return out
 
 
-def scored(name='outcomes.csv', flip=None, first_score=False):
-    out = {o['id']: o for o in S.rows(name)}
+def scored(name='outcomes.csv', flip=None, first_score=False, outside=False):
+    out = {o['id']: o for o in rows(name, first_score)}
     t = []
-    for r in S.rows('promises.csv'):
+    for r in rows('promises.csv', first_score):
         o = out.get(r['id'])
         v = o and ((flip and o.get(flip)) or o['passed'])
-        if v in ('yes', 'no') and not r['late'] and (first_score or not r['open_then']):
+        if v in ('yes', 'no') and not r['late'] and not r['open_then'] and (r['sample'] == 'main' or outside):
             t.append((r, v == 'yes'))
     return t
 
@@ -192,11 +213,11 @@ def third(t):
 
 
 def score(name='outcomes.csv', first_score=False):
-    t, rs = scored(name, None, first_score), S.rows('promises.csv')
-    out = {o['id']: o for o in S.rows(name)}
+    t, rs = scored(name, None, first_score), rows('promises.csv', first_score)
+    out = {o['id']: o for o in rows(name, first_score)}
     for r in rs:
         o = out.get(r['id'], {})
-        mark = 'late' if r['late'] else 'open then' if r['open_then'] and not first_score else {'yes': 'passed', 'no': 'no pass'}.get(o.get('passed'), 'not counted')
+        mark = 'outside' if r['sample'] != 'main' else 'late' if r['late'] else 'open then' if r['open_then'] else {'yes': 'passed', 'no': 'no pass'}.get(o.get('passed'), 'not counted')
         print(f"{r['id']} #{r['pr']:<5}{S.read(r)[0]:.2f} {mark:12}{group(r):16}| {r['test']}")
     print('\nFIRST QUESTION')
     say('all counted tests', t)
@@ -208,6 +229,11 @@ def score(name='outcomes.csv', first_score=False):
         say(k, [x for x in t if group(x[0]) == k])
     d = middle(gap(t))
     print(f'  same place less elsewhere: 95% {d[0]:+.2f} to {d[1]:+.2f}:', 'shown' if d[0] > 0 else 'not shown')
+    if not first_score:
+        print('  f rests on the tests that have a size. The others count as passed or not, but say nothing about f:')
+        for k in 'all', 'elsewhere', 'same place', 'some new places':
+            x = [(r, y) for r, y in t if r['scale'] and k in ('all', group(r))]
+            print(f'    {k:18}{len(x):3} tests, {sum(at(r, 1) for r, _ in x):5.1f} promised, {sum(y for _, y in x):3} passed')
     print('\nTHIRD QUESTION, mean squared error')
     third(t)
     print('\nSHOWN, DECIDING NOTHING')
@@ -225,9 +251,33 @@ def score(name='outcomes.csv', first_score=False):
     say('doubtful outcomes against a pass', scored(name, 'against', first_score))
     if not first_score:
         say('without plans begun before the cutoff', [x for x in t if not x[0]['early']])
-        say('as first scored, with three open plans', scored(name, None, True))
+        say('with the tests that the search missed (X)', scored(name, outside=True))
+        say('as first scored, see corrected.csv', scored(name, None, True))
     for o in sorted({r['owner'] for r, _ in t}):
         say(f'without {o}', [x for x in t if x[0]['owner'] != o])
+
+
+def agree():
+    """the first and the corrected rows in one run, in both orders, and the first rows against first-score.txt"""
+    def one(version):
+        t = scored(first_score=version)
+        return fit(t), middle(gap(t)), [(r['id'], y, group(r), S.read(r), grid(r)) for r, y in t]
+    got = []
+    for order in (True, False), (False, True):
+        grid.__defaults__[0].clear()
+        got.append({version: one(version) for version in order})
+    for version, name in (True, 'first rows'), (False, 'corrected rows'):
+        (f, (lo, hi)), d, t = got[0][version]
+        print(f'{name:15}{len(t):3} tests, f {f:.3f} ({lo:.3f} to {hi:.3f}), same place less elsewhere {d[0]:+.3f} to {d[1]:+.3f}')
+        if got[0][version] != got[1][version]:
+            raise SystemExit('DIFFERENT when the other version is scored first')
+    (f, (lo, hi)), d, _ = got[0][True]
+    with open(os.path.join(HERE, 'first-score.txt')) as x:
+        printed = x.read()
+    for line in f'f {f:.2f} ({lo:.2f} to {hi:.2f})\n  verdict', f'same place less elsewhere: 95% {d[0]:+.2f} to {d[1]:+.2f}:':
+        if line not in printed:
+            raise SystemExit(f'NOT in first-score.txt: {line}')
+    print('the same in both orders, and as in first-score.txt')
 
 
 def check(repo):
@@ -244,10 +294,19 @@ def check(repo):
     print(f'{len(todo) - len(bad)} quotes found, {len(bad)} not')
 
 
+def git(repo, *a):
+    """as in the parent, but stops if git fails for another reason than a file that was not there yet"""
+    r = subprocess.run(['git', '-C', repo, *a], capture_output=True, text=True, errors='replace')
+    if r.returncode and not re.search('does not exist in|exists on disk, but not in', r.stderr):
+        raise SystemExit(f"git {' '.join(a)}: {r.stderr.strip()}")
+    return r.stdout
+
+
 def order(repo):
     """the promise must stand in a version of the plan at which neither page nor printed output held the outcome"""
     out = {o['id']: o for o in S.rows('outcomes.csv') if o['passed'] in ('yes', 'no')}
     todo = [r for r in S.rows('promises.csv') if r['id'] in out]
+    S.git = git
     with ThreadPoolExecutor(8) as ex:
         got = list(ex.map(lambda r: S.place(repo, AT, r, out[r['id']]), todo))
     for r, (n, of, c, there) in zip(todo, got):
@@ -258,4 +317,5 @@ def order(repo):
 
 if __name__ == '__main__':
     a = sys.argv[1:] or ['']
-    {'table': table, 'power': power, 'check': check, 'order': order, 'score': score, 'first': lambda: score(first_score=True)}.get(a[0], lambda *_: print(__doc__))(*a[1:])
+    {'table': table, 'power': power, 'check': check, 'order': order, 'score': score, 'agree': agree,
+     'first': lambda: score(first_score=True)}.get(a[0], lambda *_: print(__doc__))(*a[1:])

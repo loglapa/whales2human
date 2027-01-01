@@ -11,7 +11,7 @@ A09,Antarctic minke whales,humpback whales
 A10,Dominica,Blake Escarpment
 A11,Dominica,Blake Escarpment
 A12,Dominica,Dominica
-A13,Blake Escarpment,Blake Escarpment; Savannah Deep; Wilmington
+A13,Blake Escarpment,Blake Escarpment
 A14,Gulf of Mexico,Gulf of Mexico
 A15,Gulf of Mexico,Gulf of Mexico
 A16,Northeast Channel; Blake Escarpment,eastern Canada
@@ -45,7 +45,7 @@ A43,Dominica,Dominica
 A44,Blake Escarpment,Blake Escarpment; Savannah Deep; Wilmington
 A45,Blake Escarpment,Blake Escarpment; Savannah Deep; Wilmington
 A46,Gulf of Mexico,Gulf of Mexico; Gulf of California; Bahamas; Azores
-A47,Blake Escarpment,Northeast Channel; Virginia to Florida; inner Gulf of Maine
+A47,Blake Escarpment,Virginia to Florida; inner Gulf of Maine
 A48,made-up numbers,made-up numbers
 A49,made-up numbers,made-up numbers
 A50,made-up numbers,made-up numbers
@@ -62,7 +62,7 @@ A60,Gulf of Mexico,Dominica
 A61,Gulf of Mexico,eastern Canada
 A62,Atlantic recorders,eastern North Pacific
 A63,Dominica,Pacific islands
-A64,Northeast Channel; Virginia to Florida,Pacific islands
+A64,Blake Escarpment; Northeast Channel,Pacific islands
 A65,Bryde's whales off Hawaii,Bryde's whales off Panama
 A66,geese,African penguins
 A67,Gulf of Mexico,Atlantic recorders
@@ -87,3 +87,56 @@ A85,fish,Virginia Canyons
 A86,Gulf of Mexico,Dominica
 A87,Gulf of Mexico,Dominica
 A88,Blake Escarpment,Blake Escarpment; Savannah Deep; Wilmington
+A89,Blake Escarpment; Savannah Deep; Wilmington,Blake Escarpment; Savannah Deep; Wilmington
+A90,Gulf of Mexico,Norway
+A91,Dominica,Azores
+A92,Gulf of Mexico,Atlantic recorders
+A93,Blake Escarpment,Northeast Channel
+A94,Virginia Canyons,Virginia Canyons
+A95,Atlantic recorders,Gulf of Mexico
+A96,Atlantic recorders,eastern North Pacific
+A97,Atlantic recorders,eastern North Pacific
+X1,Dominica; Azores; Gulf of Mexico; Mediterranean; Norway,Blake Escarpment
+X2,fish,Virginia Canyons
+X3,Gulf of Mexico,Gulf of Mexico
+X4,Gulf of Mexico,Azores
+X5,Blake Escarpment,inner Gulf of Maine; Virginia to Florida
+X6,Gulf of Mexico,Gulf of Mexico
+X7,Gulf of Mexico,Gulf of Mexico
+X8,Gulf of Mexico,Gulf of Mexico
+A98,Blake Escarpment,Gulf of California; Bahamas
+A99,Hawaii,Hawaii
+A100,Dominica,Pacific islands
+A101,Northeast Channel,inner Gulf of Maine
+A102,Northeast Channel; Gulf of Mexico,Blake Escarpment
+A103,bats,Dominica; Norway; Azores
+A104,goose-beaked whales off Hatteras,goose-beaked whales off California; goose-beaked whales off the Bahamas
+A105,Dominica,Pacific islands
+A106,Blake Escarpment,Virginia Canyons
+A107,Blake Escarpment,Virginia Canyons
+A108,humpback whales off Monterey,humpback whales off Monterey
+A109,Gulf of Alaska,Gulf of Alaska
+A110,Northeast Channel,Northeast Channel
+A111,Northeast Channel,Northeast Channel
+A112,Norway,Gulf of Alaska
+A113,Atlantic recorders,Gulf of Mexico
+A114,Dominica,Dominica
+A115,New Zealand,Europe; United States
+A116,Dominica,Dominica
+A117,Azores,Dominica
+A118,Bryde's whales off Hawaii,Bryde's whales off Hawaii
+A119,Oregon,Oregon
+A120,right whales in Cape Cod Bay,right whales in Cape Cod Bay
+A121,Norway,Norway
+A122,Norway,Norway
+A123,Mediterranean,Dominica
+A124,made-up numbers,made-up numbers
+A125,olive baboons,chacma baboons
+A126,humpback whales; Dominica,minke whales off Hawaii
+X9,Blake Escarpment,Savannah Deep
+X10,Blake Escarpment,Savannah Deep
+X11,Blake Escarpment,Jacksonville
+X12,Blake Escarpment,Hatteras
+X13,Blake Escarpment,Blake Escarpment; Savannah Deep; Wilmington; Charleston Bump
+X14,Northeast Channel,Virginia to Florida
+X15,Northeast Channel,Virginia to Florida

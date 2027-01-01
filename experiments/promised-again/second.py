@@ -1,6 +1,6 @@
 """Second count of the three questions, from the words of plan.md. Shares no code with score.py. Needs numpy.
 
-second.py [FILE [first]]    FILE is outcomes.csv if not named. "first": as first scored, with three plans open on 24 December
+second.py [FILE]    FILE is outcomes.csv if not named
 """
 import csv, os, sys
 from statistics import NormalDist, median
@@ -49,9 +49,9 @@ def part(passes, expected):
     return F[np.argmax(expected >= passes[:, None], axis=1)] * (expected[:, -1] >= passes) + (expected[:, -1] < passes)
 
 
-def main(name='outcomes.csv', first=''):
+def main(name='outcomes.csv'):
     promises, outcomes, places = table('promises.csv'), table(name), table('places.csv')
-    ids = [i for i, r in promises.items() if not r['late'] and (first or not r['open_then']) and outcomes.get(i, {}).get('passed') in ('yes', 'no')]
+    ids = [i for i, r in promises.items() if r['sample'] == 'main' and not r['late'] and not r['open_then'] and outcomes.get(i, {}).get('passed') in ('yes', 'no')]
     y = np.array([outcomes[i]['passed'] == 'yes' for i in ids], float)
     c = np.array([curve(promises[i]) for i in ids])
     sized = np.array([promises[i]['scale'] != '' for i in ids])

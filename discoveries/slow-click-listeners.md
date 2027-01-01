@@ -77,6 +77,10 @@ When two whales make slow clicks in one recording, do they keep one pace? In 202
 - Nobody saw the whales. Species and sex are read from the sound. The slow clicks lie near 3 kHz and come every 5.5 to 7 s, as published for males.
 - One place, most of it from May to September. The same whales may return.
 
+## Repeated inside the Gulf
+
+*31 December 2026, @sergekzhr with Claude Code, [#5253](https://github.com/DenisSergeevitch/whales2human/pull/5253).* The first rule was applied unchanged to 13 recorders at four places inside the Gulf of Maine, [with a plan](../experiments/slow-listeners-gulf/plan.md) public before any listener there was measured. **In 386 listener cases, from 11 of the 13, the time they click changed by −0.8 points (−3.4 to +1.7): they go on hunting there too.** The cases are 372 directions in 214 recordings, the number of whales is not known. The same holds, within wider limits, for steady rows only (+0.7, −3.2 to +5.8) and for listeners with the steady beat of a sperm whale only (+0.5, −3.9 to +5.3). Without the dates that also have a row at the entrance it is −2.2 (−5.6 to +0.7): no change shown, but too wide for the rule alone. It is also too wide if whole deployments are drawn instead of weeks (−4.6 to +3.7). One listener in twenty falling silent is not excluded. [Checks and limits](../experiments/slow-listeners-gulf/README.md).
+
 ## What was known
 
 [Oliveira and colleagues 2013](https://doi.org/10.1121/1.4795798) tagged six males and concluded from where in the dive they made slow clicks that these are a long-range signal. In this project [seven forecasts off Andenes](../theories/failed/bleik-clangs.md) and [16 pairs off Norway](https://github.com/DenisSergeevitch/whales2human/pull/1439) by @meowfield were too few to tell. @yesetsissenov found the slow clicks of the Northeast Channel in [#1681](https://github.com/DenisSergeevitch/whales2human/pull/1681).

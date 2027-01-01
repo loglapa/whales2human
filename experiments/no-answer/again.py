@@ -329,14 +329,13 @@ def whole(repo, fill):
         Path(new, "repo").rename(repo)
 
 
-def unpack(to):
+def unpack(to, work):
     to.mkdir()
     with subprocess.Popen(["git", "archive", "HEAD"], stdout=subprocess.PIPE) as head:     # more than 1 GB: straight on to tar, not into our memory
         subprocess.run(["tar", "-x", "-C", str(to)], stdin=head.stdout, check=True)
     if head.returncode:
         sys.exit("git archive HEAD failed")
-    git = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], capture_output=True, text=True, check=True).stdout
-    (to / ".git").write_text("gitdir: " + git)                     # some programs read an older revision with git. The fence lets them write nothing there
+    rerun.history(to, work)                                        # some programs read an older revision with git
 
 
 def run(work, inputs, tables, jobs, limit, stage, only):
@@ -353,7 +352,7 @@ def run(work, inputs, tables, jobs, limit, stage, only):
     names.pop("may", None)                                         # a folder of S04, but the only command with this word means a sample by it
     (work / "runs").mkdir(exist_ok=True)
     if not (work / "repo").exists():
-        whole(work / "repo", unpack)
+        whole(work / "repo", lambda to: unpack(to, work))
     todo, ran = queue.Queue(), {}
     for n, (page, line, steps) in enumerate(every):
         f = work / "runs" / f"{n:04d}.gz"

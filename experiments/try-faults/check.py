@@ -8,6 +8,7 @@ NAMES is the folder WORK/names that experiments/s19a-rows/replay.py makes of the
 side by side, each in a checkout of its own. The programs write into the checkout, so use a copy. On a computer with a fence, put it around this."""
 import collections
 import csv
+import io
 import json
 import os
 import random
@@ -18,6 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+PLAN = "d8832d87bbe59c249cc738cff89f8c515901fd9c"                     # the commit of the plan. The lists that the lot was drawn from get corrected later
 READS = {"61", "101"}                                               # commands of the lot that read in their output folder what another program wrote there
 SEEN = {"3", "4", "5", "10", "13", "14", "15", "16", "17"}           # commands of T-4592 that the tool had run before the plan
 TRIED = ("s19a-click-twice", "s19a-joined-codas", "dialogue-lost-clicks", "coda-two-dates", "coda-second-tag", "s19a-hour-early", "coda-numbers-restart",
@@ -29,10 +31,16 @@ def rows(name):
         return list(csv.DictReader(f))
 
 
+def planned(name):
+    """The rows of a file as they stood in the commit of the plan"""
+    text = subprocess.run(["git", "show", f"{PLAN}:{name}"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8")
+    return list(csv.DictReader(io.StringIO(text, newline="")))
+
+
 def draw():
     """A: 60 programs by lot. B: 30 more by lot whose output stayed the same with every click once. C and D: all that the audits of the dates and of the
     starting times found to change"""
-    clicks = rows("experiments/s19a-rows/commands.csv")
+    clicks = planned("experiments/s19a-rows/commands.csv")
     seen = {r["program"] for r in clicks if r["id"] in SEEN}
     first = {}
     for r in clicks:
@@ -43,8 +51,8 @@ def draw():
     a = lot.sample(sorted(first), 60)
     b = lot.sample(sorted(p for p, r in first.items() if r["clicks"] == "same" and p not in a), 30)
     out = [("A", first[p], "", first[p]["clicks"]) for p in a] + [("B", first[p], "s19a-click-twice", "same") for p in b]
-    out += [("C", r, "coda-two-dates", "other") for r in rows("experiments/one-day-two-names/commands.csv") if r["one"] in ("number", "label") and "S19A" in r["tables"]]
-    changed = [r["program"] for r in rows("experiments/hour-early/programs.csv") if r["the hour"].startswith("numbers change")]
+    out += [("C", r, "coda-two-dates", "other") for r in planned("experiments/one-day-two-names/commands.csv") if r["one"] in ("number", "label") and "S19A" in r["tables"]]
+    changed = [r["program"] for r in planned("experiments/hour-early/programs.csv") if r["the hour"].startswith("numbers change")]
     out += [("D", next(r for r in clicks if r["program"] == p), "s19a-hour-early", "other") for p in changed if any(r["program"] == p for r in clicks)]
     w = csv.writer(sys.stdout, lineterminator="\n")
     w.writerow(["n", "lot", "program", "arguments", "only", "audit"])
