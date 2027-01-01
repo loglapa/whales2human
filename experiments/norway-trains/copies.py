@@ -11,9 +11,9 @@ OUT/KIND/Supplement_data.csv for each KIND, all of them if none is named:
   single  a row with the tag, the start and the label of an earlier row is left out
   all     whales, trains, before and single together
 --control SEED: as much by lot instead. whales: two of the other 13 tags have FALSE, sw17_182a and sw17_186a TRUE. trains: as many regular trains
-of each tag are weak, or gone. before: as many BP rows of each tag are "after". For single there is none. The all control removes the same duplicates as all,
-then matches the per-tag train and BP counts among retained rows.
-Prints how many rows each copy changes, and its SHA-256."""
+of each tag are weak, or gone. before: as many BP rows of each tag are "after". For single there is none. In all, the same duplicates are left out
+before counting and drawing weak trains and BP rows for each tag.
+Prints how many rows each copy changes, and its SHA-256. With --control also the two tags that have FALSE, and how many rows they hold in the original table."""
 import argparse, collections, hashlib, random, sys
 from pathlib import Path
 
@@ -106,6 +106,10 @@ def main():
         p.error(f"KIND is one of {', '.join(KINDS)}, and single has no control")
     head, rows, at = table(a.table)
     separate = chosen(rows, at, a.control)
+    if a.control is not None:
+        tags = [r[at["ind"]].strip('"') for r in rows]
+        lot = {tags[i] for i in separate["whales"] if rows[i][at["Focal"]].strip('"') == "TRUE"}
+        print(f"Focal is FALSE in {' and '.join(sorted(lot))}, {sum(t in lot for t in tags)} of {len(rows)} rows")
     for kind in kinds:
         which = (chosen(rows, at, a.control, combined=True)
                  if kind == "all" and a.control is not None else separate)

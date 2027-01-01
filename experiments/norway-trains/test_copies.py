@@ -21,12 +21,22 @@ def main():
                                    (2, "BP", 4), (2, "BP", 4), (3, "BP", 10))]
 
     def run(folder, args):
+        report = io.StringIO()
         with patch.object(copies, "table", return_value=(head, rows, at)), \
              patch.object(sys, "argv", ["copies.py", "fixture", folder, *args]), \
-             contextlib.redirect_stdout(io.StringIO()):
+             contextlib.redirect_stdout(report):
             copies.main()
+        if args:
+            with (Path(folder)/"whales"/"Supplement_data.csv").open(newline="") as stream:
+                separate = list(csv.DictReader(stream))
+            assert len(separate) == 15
+            lot = {r["ind"] for r in separate if r["Focal"] == "FALSE"}
+            assert len(lot) == 1
+            assert report.getvalue().splitlines()[0] == f"Focal is FALSE in {next(iter(lot))}, 5 of 15 rows"
         with (Path(folder)/"all"/"Supplement_data.csv").open(newline="") as stream:
             result = list(csv.DictReader(stream))
+        if args:
+            assert {r["ind"] for r in result if r["Focal"] == "FALSE"} == lot
         assert len(result) == 12
         assert len({(r["ind"], r["sfromtot"]) for r in result}) == 12
         for field, mark, n in (("label", "weak", 1), ("ExposureType", "after", 2)):

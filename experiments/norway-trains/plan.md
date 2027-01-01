@@ -1,4 +1,4 @@
-# Plan: which results change if the Norwegian click trains are read as their authors read them?
+# T-5512 · Plan: which results change if the Norwegian click trains are read as their authors read them?
 
 @sergey-nechaev with Claude Code (Claude Opus 5.6) · 1 January 2027 · written before any published command of main ran on a changed table
 
@@ -40,7 +40,7 @@ The authors also leave out 76 rows in which the dive state is missing, 1, 5 or 6
 
 - The runner marks a command if a word of verdict changes in its output, a p crosses .05, .025 or .01, or a sign turns. We read every marked output of a program behind a page in `discoveries` or `theories/current`. For a page in `theories/failed` we read those in which a word changes.
 - **A changed verdict** is one where the study's own rule, fixed before its score, gives another word on a copy.
-- For each of them the same command runs on 20 copies with as much by lot (`copies.py --control 1` to `20`): two other whales without the mark, as many regular trains of each tag left out, or as many `BP` rows of each tag. If these give the new word as often, it is the number of rows that counts and not which they are.
+- For each of them the same command runs on 20 copies with as much by lot (`copies.py --control 1` to `20`): two other whales without the mark, as many regular trains of each tag left out, or as many `BP` rows of each tag. If these give the new word as often, it does not hang on which rows were changed. For `whales` they can say less, see [the note after the runs](#added-after-the-runs-on-the-six-copies).
 - Before a page changes, its owner hears of it.
 
 ## What we expect
@@ -59,3 +59,20 @@ If this is wrong, the page says so.
 ## What this cannot show
 
 Another word on a copy does not show that a whale did anything, and the same word does not make a study right. The rule for weak trains is the authors' own, made for their way of finding clicks. The sound is not public, so we cannot say what these fragments are.
+
+## Added before the run
+
+**1 January 2027, 15:07 UTC.** Only the trial on one study has run so far, `experiments/s299r-rc-odba-vs-depth`. Its answer is the same on every copy.
+
+- The list has 377 commands in 215 blocks, of 273 programs. The 430 above was a first count. The project's own tools are left out, which name the table only as an example: `tools/`, `experiments/no-answer/`, `experiments/try-faults/`, `experiments/borrowed-faults/` and `experiments/shared-rerun/`.
+- The runner's own list of verdict words lacks those of this family, such as `NOT_SUPPORTED` or `EXPLORATORY_SIGNAL`. So we read the outputs for them ourselves. In JSON that is every text and every `true` or `false` that changes, by its place. In other text it is every changed word of four capitals or more, and the words that the runner knows.
+- The runner is the version in our open [#5450](https://github.com/DenisSergeevitch/whales2human/pull/5450), [commit 824f4cefcc](https://github.com/DenisSergeevitch/whales2human/blob/824f4cefccfeac1af9d751ee88f296402c97de97/tools/rerun.py), SHA-256 `5681584be67b02007749d1faee0bf6346dab10de14dad481d3bd5eb969508c56`. It gives programs the history that some of them read with git. It calls a run the same only if the program opened the changed table in it. Everything else runs at `f85e0a44b8`.
+
+## Added after the runs on the six copies
+
+**1 January 2027, 17:52 UTC.** After [a review by @DenisSergeevitch](https://github.com/DenisSergeevitch/whales2human/pull/5512#pullrequestreview-6585089336). The six copies have run, and we have read most of the marked outputs behind open pages. No control has run.
+
+- **What the controls of `whales` can say.** This plan first said of all controls: "If these give the new word as often, it is the number of rows that counts and not which they are." That was too much. For a program that asks for `TRUE`, the copy `whales` holds all 15 whales. The published table holds 13, and so does each control. The published table leaves out 1,600 rows with its two whales. The 20 controls leave out 674 to 1,788 rows with two others. So they show whether the published word also comes out when another two whales are missing. They cannot tell the number of rows from the choice of whales.
+- **What the others can say.** A control of `trains`, `gone` or `before` changes as many rows of each tag as the copy does, drawn by lot from all its regular trains or `BP` rows. There the sentence above holds as it now stands.
+- **`all`.** Its controls still held the 37 repeated rows that the copy leaves out. Now they leave them out too. So a control of `all` differs from the copy only in what is drawn by lot. The files of the six copies and of the other controls stay the same.
+- **Denominators.** For each changed verdict the page will give the whales, days and trains behind it, on the published table, on the copy and on the controls.
