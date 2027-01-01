@@ -69,23 +69,29 @@ def earlier(w, t, n, back):
     return np.concatenate(X)
 
 
-def pairs(L, Z, kind, by, late=0, days=None):
+def pairs(L, Z, kind, by, late=0, days=None, common=0):
     """as gather() of the map, with the listener's track given: surprise, weight, caller's cues, caller's own movement, listener and its seconds"""
     R = []
     for x, c in permutations(TAGS, 2):
         if x[:8] != c[:8] or c not in m.G["cue"] or x not in L or (days and x[:8] not in days):
             continue
         q, W = L[x], m.G["W"]
-        k = q["t"] + W[x].t0 - W[c].t0 + (by[c] if by else 0) + late
+        k = q["t"] + W[x].t0 - W[c].t0 + (by[c] if by else 0)
         ok = (k >= 330) & (k < len(W[c].z))
         k = np.where(ok, k, 0)
         ok &= m.G["fine"][c][k] & ~np.isnan(W[c].doing[k]).any(1)
+        # Future audio is a control, not a future depth or direction.
+        cue_t = k + late
+        for offset in {late, common} - {0}:
+            j = k + offset
+            valid = (j >= 330) & (j < len(W[c].z))
+            ok &= valid & m.G["fine"][c][np.where(valid, j, 0)]
         r = q["r"][kind]
         sign = np.ones(len(k))
         if kind == 2:
             ok &= W[c].z[k] >= 200
             sign = np.sign(W[c].z[k] - Z[x][q["t"]])
-        R.append((r[ok] * sign[ok], q["w"][kind][ok], m.G["cue"][c][k[ok]], W[c].doing[k[ok]], sign[ok], np.full(ok.sum(), TAGS.index(x)), q["t"][ok]))
+        R.append((r[ok] * sign[ok], q["w"][kind][ok], m.G["cue"][c][cue_t[ok]], W[c].doing[k[ok]], sign[ok], np.full(ok.sum(), TAGS.index(x)), q["t"][ok]))
     return [np.concatenate(v) for v in zip(*R)]
 
 
@@ -101,10 +107,10 @@ def score(P, extra=None):
     return np.array([e.T @ r, (e * e * w[:, None]).sum(0)])
 
 
-def whole(L, Z, kinds=(0, 1, 2), late=0, n=N):
+def whole(L, Z, kinds=(0, 1, 2), late=0, n=N, common=0):
     """estimate in metres and its error for each kind and cue, and p of the largest |z|, from the map's own slid records"""
-    null = np.array([[score(pairs(L, Z, k, m.slide(np.random.default_rng([1, s])), late)) for k in kinds] for s in range(n)])
-    return m.summary(np.array([score(pairs(L, Z, k, None, late)) for k in kinds]), null)
+    null = np.array([[score(pairs(L, Z, k, m.slide(np.random.default_rng([1, s])), late, common=common)) for k in kinds] for s in range(n)])
+    return m.summary(np.array([score(pairs(L, Z, k, None, late, common=common)) for k in kinds]), null)
 
 
 def answered(Z, kind, cue, sign, by=None, speed=SPEED, cap=CAP, after=AFTER):
@@ -146,7 +152,8 @@ def answered(Z, kind, cue, sign, by=None, speed=SPEED, cap=CAP, after=AFTER):
             D[s] = np.interp(s, ticks, path)
             s = np.arange(last + 1, b)
             D[s] = D[last] * np.minimum(z[s] / z[last], 1)             # given back on the way up
-        out[x] = D
+        # The next tick and the interpolated seconds can be shallower.
+        out[x] = np.maximum(D, np.minimum(0., 200. - z))
     return out
 
 
@@ -216,10 +223,21 @@ def kept(share, lo, hi):
     return (10 * share[0] > hi) & (-10 * share[1] < lo)
 
 
+def repaired_limits(put, seen, lo, hi, uncapped):
+    """Use the uncapped answer for both directions if either is too small."""
+    tried = (np.abs(put) >= 1).all(0)
+    if not tried.all():
+        alt_put, alt_seen = uncapped()
+        put = np.where(tried, put, alt_put)
+        seen = np.where(tried, seen, alt_seen)
+        tried = (np.abs(put) >= 1).all(0)
+    return tried & kept(seen / np.where(tried, put, 1.), lo, hi), tried
+
+
 def verdict(hold, out, tried):
     """the rule of the plan, for the limits of the published map"""
     lost, blank = int((out & tried & ~hold).sum()), int((out & ~tried).sum())
-    return f"{int((out & tried & hold).sum())} of {out.sum()} hold, {lost} fall, {blank} not tried -> " + ("undecided" if blank > 3 else "the limits stand" if lost <= 2 else "too tight" if lost >= 6 else "partly too tight")
+    return f"{int((out & tried & hold).sum())} of {out.sum()} hold, {lost} fall, {blank} not tried -> " + ("undecided" if blank > 3 or out.sum() != 21 else "the limits stand" if lost <= 2 else "too tight" if lost >= 6 else "partly too tight")
 
 
 def table(a, form="{:6.2f}"):
@@ -282,8 +300,8 @@ def main():
         S[name] = report(*shares(Z, L, **how), lo, hi, out)
     (share, tried), (other, tried2) = S["planned"], S["no end at 100 m"]
     share = np.where(tried, share, other)
-    print("\nDECIDES: " + verdict(kept(share, lo, hi), out, tried | tried2))
-    table(kept(share, lo, hi) & out, "{:6.0f}")
+    print("\nPrimary only (pending sensitivity, slid and independent checks): " + verdict(kept(share, lo, hi), out, tried | tried2))
+    table(kept(share, lo, hi) & out & (tried | tried2), "{:6.0f}")
     put, seen = shares(Z, L, n=0, past=False)
     print(f"\nthe own past left as recorded: median share {np.median(seen / put):.2f}")
     days = sorted({t[:8] for t in TAGS})
@@ -296,14 +314,17 @@ def main():
     l3, h3 = b3 - 1.96 * se3, b3 + 1.96 * se3
     print("   estimate, low, high, z"), table(b3, "{:+6.1f}"), table(l3, "{:+6.1f}"), table(h3, "{:+6.1f}"), table(z3, "{:+6.2f}")
     print(f"   largest |z| of 27 {np.abs(z3).max():.2f}, needed {crit3:.2f}, p {top3:.3f}")
-    late = whole(L3, Z, late=420)
+    current = whole(L3, Z, common=420)
+    late = whole(L3, Z, late=420, common=420)
     print("   the same with the caller's cues of seven minutes later, not yet made: estimate, z"), table(late[0], "{:+6.1f}"), table(late[2], "{:+6.2f}")
     k = np.unravel_index(np.abs(z3).argmax(), z3.shape)
-    gap_, need = b3[k] - late[0][k], 1.96 * np.hypot(se3[k], late[1][k])
-    print(f"   largest cell {KIND[k[0]]}, {d.CUES[k[1]]}: {b3[k]:+.1f} m against {late[0][k]:+.1f} m for the cue not yet made -> "
-          + ("nothing shown" if top3 > .05 else "a lead" if abs(gap_) > need and gap_ * b3[k] > 0 else "shared timing or undecided"))
-    share, _ = report(*shares(Z, L3, BACK), l3, h3, np.maximum(h3, -l3) < 10)
-    ok = kept(share, l3, h3)
+    gap_, need = current[0][k] - late[0][k], 1.96 * np.hypot(current[1][k], late[1][k])
+    print(f"   largest cell on common support {KIND[k[0]]}, {d.CUES[k[1]]}: {current[0][k]:+.1f} m against {late[0][k]:+.1f} m for the cue not yet made -> "
+          + ("nothing shown" if top3 > .05 else "a lead" if abs(gap_) > need and gap_ * current[0][k] > 0 else "shared timing or undecided"))
+    put, seen = shares(Z, L3, BACK)
+    report(put, seen, l3, h3, np.maximum(h3, -l3) < 10)
+    ok, eligible = repaired_limits(put, seen, l3, h3, lambda: shares(Z, L3, BACK, cap=1e9))
+    print(f"after uncapped fallback: {(~eligible).sum()} not tried")
     print(f"10 m excluded in {int(ok.sum())} of 27 for an answer in the track"), table(ok, "{:6.0f}")
 
 
