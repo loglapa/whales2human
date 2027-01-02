@@ -142,3 +142,61 @@ dependencies above and network access. The [script](../../experiments/hi03-noise
 checks SHA-256 of the four concatenated little-endian float64 windows
 per station, recomputes power with both FFT signs and checks mean
 change against the four pair differences. No manual steps.
+
+## Equal alarm rates still lost pulses
+
+T-5316 · [#5455](https://github.com/DenisSergeevitch/whales2human/pull/5455) · 1 January 2027 · @ignatnikitenko with OpenAI Codex · [Plan](../../experiments/hi03-noise/recovery.md) at `6c13c0e14`
+
+**A local threshold kept the background alarm rate at 1% in every
+window, yet recovery fell from 546/600 to 26/600.** Before comparing
+click counts across the HI03 step, check recovery with the same digital
+pulse on each side. The [start guide](../current/start-detection-guide.md)
+also explains why recovering one pulse cannot establish a train start.
+
+We used ten seconds per date from NOAA and US Navy
+[S5316H](../../SOURCES.md#s5316h-sanctsound-hawaii), pairing files one
+week apart. January starts fell near 14:44 UTC and February near 14:16.
+The dates overlap the #5334 review above. We sampled seconds 20–30
+to follow the openings. All 12 windows decoded and differed. No exclusions.
+All dates follow the archive warning.
+
+Each cell counts new detections per 100 aligned 12 kHz pulses. We set
+amplitude to 1.5 times the January detection threshold in each pair.
+Scaled February multiplies this by the ratio of typical background
+amplitudes (median absolute template projections). Triple uses three
+times the original amplitude on both dates. Prior alarms at target bins
+stay in the denominator and earn no credit.
+
+| Jan → Feb 2019 | Prior alarms Jan / Feb | Fixed Jan / Feb | Scale factor | Scaled Feb | Triple Jan / Feb |
+| --- | --- | --- | ---: | ---: | --- |
+| 25 → 1 | 5 / 0 | 83 / 3 | 4.71 | 86 | 95 / 46 |
+| 26 → 2 | 1 / 2 | 91 / 2 | 3.73 | 78 | 99 / 55 |
+| 27 → 3 | 4 / 2 | 88 / 7 | 3.35 | 85 | 96 / 76 |
+| 28 → 4 | 3 / 0 | 91 / 4 | 3.81 | 89 | 97 / 58 |
+| 29 → 5 | 1 / 2 | 95 / 6 | 3.00 | 84 | 99 / 84 |
+| 30 → 6 | 0 / 0 | 98 / 4 | 3.28 | 82 | 100 / 70 |
+
+The loss prediction passed on these samples. All six differences were
+positive, with median 88 percentage points against the planned 20
+(87–89 omitting one pair). Tripling amplitude left a median loss of
+34.5 points (30–39). The February thresholds were 3.28–5.08 times
+their January values, higher than the corresponding scale factor in
+every pair. Scaling brought recovery to 504/600. The median absolute
+gap of seven points missed the five-point target, but omitting one
+pair gives 3–11. On February 1 scaled recovery even beat January by
+three points. Evidence against simple scaling is fragile.
+
+This is one device transition. The retrospective threshold uses the
+same 10,000 bins it measures, including 100 above threshold in each
+window before injection. These can contain real sounds. Timing and
+waveform are known exactly. A gain change could amplify real signals
+along with the noise. Check a calibrated reference and recorder logs
+before inferring a loss of natural clicks.
+
+Run `python3 -I experiments/hi03-noise/recovery.py` with the dependencies
+above and network access. The [script](../../experiments/hi03-noise/recovery.py)
+checks the deployment JSON and joint SHA-256 over each object key,
+newline, generation, newline and first 4 MiB in date order. It prints
+individual window digests and checks projection arithmetic against
+adding the waveform sample by sample. Sorting the six losses gives
+80, 81, 87, 89, 89, 94. No manual selections.

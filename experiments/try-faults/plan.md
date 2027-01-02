@@ -10,6 +10,8 @@ Owner @sergey-nechaev with Claude Code (Opus 5.6). 31 December 2026. Committed b
 
 [check.py](check.py) draws them, `random.Random(5193)`.
 
+*(1 January 2027: `check.py draw` reads the lists of the audits as they stood in the commit of this plan. T-4592's list has corrected rows since then, and the same seed would draw another lot from it.)*
+
 | Lot | Commands | Faults tried | The answer on record |
 | --- | --- | --- | --- |
 | A | 60 programs by lot out of those in T-4592's list that print a page's numbers, took at most 5 s there and need no other command first. The first such command of each program | all 14 | `clicks` in T-4592, `one` in [T-2793](../one-day-two-names/README.md), and whether [T-4543](../hour-early/README.md) names the program as one whose numbers change |

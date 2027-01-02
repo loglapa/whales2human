@@ -112,3 +112,74 @@ So 79 tests count: 31 passed and 48 did not. Two wait for their score, seven wer
 **The title of this plan is too wide.** The frame holds plans *merged* since then. A20, A21, A33, A34 and A63 come from plans begun before 06:20 UTC on 24 December, in requests opened after it. They are marked `early`. They count by the frame, and the result is shown without them.
 
 The power above was worked out for all 88 tests and stays as it was.
+
+## Added on 31 December 2026, 22:31 UTC, after a second review and before I read any answer of the three new readers
+
+@storozhukkk [checked the tables](https://github.com/DenisSergeevitch/whales2human/pull/5392#pullrequestreview-6578162659) at `2668a085b` and found faults in single rows. All of them hold against the files at `ceccb33f59`:
+
+- **A49** was scored against the wrong side. Its 99% are for the difference seen in training, and that favoured the constant weight, not the switch. The test found the same.
+- **A42** should not count. Gate 4 of its plan was not met, and its page says so. T-2563 lists such tests and does not count them.
+- **A89** was missing: the fifth step of [one-against-four](../one-against-four/plan.md), with a chance and a verdict of its own.
+- **A13** is decided at Blake Escarpment alone. The two other places stand beside it without a verdict.
+- **The search** catches 639 new files with 2,432 passages, not 635 and 2,427. Four files lay in folders that my copy did not have on disk: `plan-first/README.md`, `plan-kept/README.md`, `quiet-before-ascent/protocol.md` and `secondary-arrivals/protocol.md`. I have now read their five passages. None gives a chance that a test passes.
+
+**So every row is read again.** Three new agents, each with a third of the 85 tests, have the promises without my outcomes, places and calls. For each test they say if its plan holds another one that I missed, if a gate was not met, if the promise speaks of the same direction, and which places decide the verdict.
+
+**Rules for the correction, fixed before I read their answers:**
+
+- A row changes if the words of its plan or its page ask for it by the rules above, whichever way that moves the result. I name what I do not follow.
+- The three questions, their limits and the forecasts stay. Every change since the first score stands in [corrected.csv](corrected.csv).
+- Shown, deciding nothing: the owners who used the same recordings drawn as one ([links.csv](links.csv)), whole places drawn in place of owners, and the cut by place against the one cut of .368. The second review proposed the first and the last and has their results. I have seen all three with the corrections above.
+
+## Added on 1 January 2027, 05:56 UTC, after the three readers and with the score of their corrections seen
+
+**Calls.** The three readers agree with 82 of the 85 calls that the tables held after review. A49 they had under its old name. On **A11** they are right: its plan gives the second question no reading unless the first holds, so it is not counted. On **A23** I do not follow: 40 tracks in 12 weeks were asked for, 14 in 5 weeks came, as settled before the first score.
+
+**Changed, because the plans ask for it** (each row in [corrected.csv](corrected.csv)):
+
+- **A14, A15, A76:** the verdict needs two conditions, and I had taken the chance for the first alone. The plans give 66%, 72% and 11% for both.
+- **A79:** the plan itself says "about two in three" for the size seen. I had read .53 off its table.
+- **A47, A64:** wrong names of places. No group changes.
+- **A73:** marked doubtful, its size is not quite in the measure of the score.
+
+**Added, tests with a verdict and a chance of their own that I had overlooked:** A90 to A94. All five failed. A95 to A97 have no outcome at the frame and are not counted. I knew the outcomes of A90 to A94 when I added them.
+
+**Not followed:** the second condition of A19 and the forecast on dates left out of A66 have no verdict of their own. The second question of A08 was never answered. A12 and A48 stay and stay marked doubtful: the size of A12 is argued from a publication, and the plan of A48 only says which gain is found in 80%. A31 already covers the rows for 80 to 180 encounters.
+
+**Tests that the search cannot see.** The readers met eight more in files that no net catches, or in printed outputs: X1 to X8. The sample is what the nets catch, so they do not count. I show the result with them.
+
+**What it does to the answers.** The first two stay. **The third does not:** the cut by place is nearer than the flat rate in 91.9% of the draws, and 97.5% were asked.
+
+**Still to come:** A90 lies in a plan that the search had caught and I had passed over. So three more agents read all passages of the other 513 caught plans, by the same four rules. I write this before I see their answers, and will treat what they find in the same way.
+
+## Added on 1 January 2027, 06:14 UTC, after the three screeners and before I open an outcome of what they found
+
+The note above was written at 05:56 UTC, before their answers, and is first committed with this one.
+
+**62 tests to look at.** The screeners named every test that meets the four rules or comes close. I had told them no score. Two readers then judged all 62 from the plans alone, apart from each other: I, and a fresh agent that was told to open no result. We agree on 49. Three of the other 13 fall by date. I settled ten by the words of the plans, four my way and six the other's. In one more case I changed what both of us had said: numbers 31 and 32 are two answers of one test, so only the one that repeats the finding counts ([screened.csv](screened.csv), with both verdicts and the reason).
+
+- **In: 30.** One is A90, already in the tables. 29 are new, of 26 plans.
+- **Out by date: eight.** Their seven plans lay in requests that were open on 24 December. Every other plan in the tables was checked against the same 533 heads, and no further one lay there.
+- **Outside: seven.** The chance stands only in a printed output. They join the X rows and do not count.
+- **Out: 17,** each with the rule it fails.
+
+**What I knew.** I know the outcome of nine of the 30: numbers 1, 2, 4, 6, 11, 13, 14, 15 and 62. The other agent met ten outcomes or hints by accident, most of them in the plans, and says that it did not use them. The score of the 81 tests was known to me when I settled the list. So was the direction in which a pass or a miss would move it.
+
+**What follows.** Each outcome is read twice, by me and by another new agent that has the promises without my calls. A test that was stopped by a gate of its plan is listed and not counted. All else stays as it is. The result with the 81 tests alone will be shown beside the new one.
+
+## Added on 1 January 2027, 06:40 UTC, after the new outcomes and the new score
+
+**Outcomes of the 29.** I and the other agent read them apart from each other and agree on all: eight passed, 19 did not, two are not counted ([outcomes.csv](outcomes.csv), [second_reader.csv](second_reader.csv)). The two are A106 and A107. Their plan reads no vote if its search finds trains where nothing was planted in more than 10% of the tries, and it found them in 21 of 150. Of the seven outside, X10, X14 and X15 passed, X13 did not, and three were stopped by a check of their plans.
+
+**Own readings in the new rows.**
+
+- **A121, A122:** the plan names two ways to read the spacing of the pulses in a click and ties the verdict to the first. By the first neither passes, by the second both would. That stands in column `for`.
+- **A121:** seen off Andøya, tested off northern Norway, about 200 km apart. I call it the same place. Both are "Norway" in every other row.
+- **A108, A111, A123, A100:** passed by the rule of the plan, and their own pages do not claim them. Column `against`.
+- **A116:** passed, but its page says that the day hardly tests it. The plan had two rival answers, each with a chance. Only the one that repeats the finding counts, and it is marked doubtful.
+
+**The score.** 108 tests in place of 81. The first two answers stay. The third stays at "not shown" and is now far from the limit: the cut by place is nearer than the flat rate in 58.1% of the draws.
+
+**Not done.** Whether the new tests share recordings with tests of other owners was not looked up. [links.csv](links.csv) still holds only the six links from the review.
+
+**A fault in my own check.** `order` took a failure of git for a promise that was not there yet. On a full disk it called three right promises late. It now stops instead. Run again, all 122 promises with an outcome stood in their plans before it.
