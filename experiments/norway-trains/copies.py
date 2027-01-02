@@ -1,6 +1,6 @@
 """Writes copies of the Norwegian train table S299R in which a mark is read as its authors read it. Everything else stays the same, byte for byte.
 
-  python3 -I experiments/norway-trains/copies.py Supplement_data.csv OUT [KIND ...] [--control SEED]
+  python3 -I experiments/norway-trains/copies.py Supplement_data.csv OUT [KIND ...] [--control SEED [--apart]]
 
 OUT/KIND/Supplement_data.csv for each KIND, all of them if none is named:
   whales  Focal is TRUE in every row. The mark names the whale that the ship approached, not the whale that clicks. It is FALSE in every row
@@ -11,9 +11,12 @@ OUT/KIND/Supplement_data.csv for each KIND, all of them if none is named:
   single  a row with the tag, the start and the label of an earlier row is left out
   all     whales, trains, before and single together
 --control SEED: as much by lot instead. whales: two of the other 13 tags have FALSE, sw17_182a and sw17_186a TRUE. trains: as many regular trains
-of each tag are weak, or gone. before: as many BP rows of each tag are "after". For single there is none. In all, the same duplicates are left out
-before counting and drawing weak trains and BP rows for each tag.
-Prints how many rows each copy changes, and its SHA-256. With --control also the two tags that have FALSE, and how many rows they hold in the original table."""
+of each tag are weak, or gone. before: as many BP rows of each tag are "after". For single there is none, and all leaves out the same rows for it.
+For all, count and draw only among rows retained by single.
+The lot draws from all regular trains and all BP rows of a tag, so some rows of the copy are in each control too. With --apart it draws the trains
+only from those that the authors count, and no row of the copy's trains is in a control.
+Prints how many rows each copy changes, and its SHA-256. With --control also the two tags that have FALSE, how many rows they hold, and how many
+of the changed rows are the copy's own."""
 import argparse, collections, hashlib, random, sys
 from pathlib import Path
 
@@ -45,8 +48,8 @@ def table(path):
     return head, rows, at
 
 
-def chosen(rows, at, seed=None, *, combined=False):
-    """For each kind the numbers of the rows that it concerns."""
+def chosen(rows, at, seed=None, apart=False, *, combined=False):
+    """For each kind the numbers of the rows that it concerns. With a seed as many by lot, apart: no weak train among them."""
     get = lambda r, c: r[at[c]].strip('"')
     tag, start = [get(r, "ind") for r in rows], [float(get(r, "sfromtot")) for r in rows]
     label, kind = [get(r, "label") for r in rows], [get(r, "ExposureType") for r in rows]
@@ -66,16 +69,16 @@ def chosen(rows, at, seed=None, *, combined=False):
     if seed is not None:
         draw = random.Random(seed)
         false = draw.sample(sorted(set(tag) - other), len(other))
-        # In the joint control, count and sample only rows that survive single.
         keep = sorted(set(range(len(rows))) - set(twice)) if combined else range(len(rows))
 
-        def matched(indices, values, wanted):
+        def matched(indices, values, wanted, disjoint=False):
             selected = set(indices)
             counts = collections.Counter(tag[i] for i in keep if i in selected)
             return [i for t in sorted(set(tag)) for i in draw.sample(
-                [j for j in keep if tag[j] == t and values[j] == wanted], counts[t])]
+                [j for j in keep if tag[j] == t and values[j] == wanted
+                 and not (disjoint and j in selected)], counts[t])]
 
-        weak = matched(weak, label, "RC")
+        weak = matched(weak, label, "RC", apart)
         after = matched(after, kind, "BP")
     focal = [i for i in range(len(rows)) if (get(rows[i], "Focal") == "TRUE") != (tag[i] not in false)]
     return {"whales": set(focal), "trains": set(weak), "gone": set(weak), "before": set(after), "single": set(twice)}
@@ -99,19 +102,22 @@ def copy(head, rows, at, which, kind):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("table"); p.add_argument("out", type=Path); p.add_argument("kinds", nargs="*"); p.add_argument("--control", type=int, metavar="SEED")
+    p.add_argument("table"); p.add_argument("out", type=Path); p.add_argument("kinds", nargs="*"); p.add_argument("--control", type=int, metavar="SEED"); p.add_argument("--apart", action="store_true")
     a = p.parse_args()
     kinds = a.kinds or [k for k in KINDS if a.control is None or k != "single"]
     if set(kinds) - set(KINDS) or (a.control is not None and "single" in kinds):
         p.error(f"KIND is one of {', '.join(KINDS)}, and single has no control")
+    if a.apart and a.control is None:
+        p.error("--apart belongs to --control")
     head, rows, at = table(a.table)
-    separate = chosen(rows, at, a.control)
+    which, own = chosen(rows, at, a.control, a.apart), chosen(rows, at)
     if a.control is not None:
         tags = [r[at["ind"]].strip('"') for r in rows]
-        lot = {tags[i] for i in separate["whales"] if rows[i][at["Focal"]].strip('"') == "TRUE"}
+        lot = {tags[i] for i in which["whales"] if rows[i][at["Focal"]].strip('"') == "TRUE"}
         print(f"Focal is FALSE in {' and '.join(sorted(lot))}, {sum(t in lot for t in tags)} of {len(rows)} rows")
+    separate = which
     for kind in kinds:
-        which = (chosen(rows, at, a.control, combined=True)
+        which = (chosen(rows, at, a.control, a.apart, combined=True)
                  if kind == "all" and a.control is not None else separate)
         data = copy(head, rows, at, which, kind)
         to = a.out / kind / "Supplement_data.csv"
@@ -119,7 +125,8 @@ def main():
         to.unlink(missing_ok=True)                              # never write through a link
         to.write_bytes(data)
         n = len(set().union(*which.values())) if kind == "all" else len(which[kind])
-        print(f"{kind:7} {n:5} rows  {hashlib.sha256(data).hexdigest()}")
+        same = "" if a.control is None or kind == "all" else f"  {len(which[kind] & own[kind])} of them in the copy too"
+        print(f"{kind:7} {n:5} rows  {hashlib.sha256(data).hexdigest()}{same}")
 
 
 if __name__ == "__main__":

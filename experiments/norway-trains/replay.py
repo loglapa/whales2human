@@ -10,7 +10,8 @@ The others that it knows are two files of S429C, one each of S148M, S101B and S1
 lists: S19A, 19 movement files of S06 and two lists that stand in this repository. A command whose file is missing does not run here.
 WORK is a new folder outside the checkout, takes about 4 GB for two copies of the repository and its history, is kept and can be used again.
 Options: --copies whales,gone     the copies to run, all six if not given
-         --controls 20            and as many control copies of each, with other rows by lot
+         --controls 20            and as many control copies of each, with as many rows by lot
+         --apart                  the controls of trains, gone and all draw only trains that the authors count (copies.py --apart)
          --pick REGEX             print what the groups of the pattern find in the output that ends with code 0, for each table; the controls sorted
          --show REGEX             print the lines of every table that match, and not those that differ
          --most 20 (lines to print for each table)   --limit 120 (seconds for each run)   --write FILE (the results in the form of commands.csv)
@@ -101,7 +102,7 @@ def prepare(R, originals, work):
 
 
 def made(C, published, work, names):
-    """{table: its folder} for copies such as gone and controls such as gone_07."""
+    """{table: its folder} for copies such as gone and controls such as gone_07, or gone_07a with --apart."""
     place, read = {}, None
     for name in names:
         kind, _, seed = name.partition("_")
@@ -110,7 +111,7 @@ def made(C, published, work, names):
             read = read or C.table(published)
             head, rows, at = read
             to.mkdir(parents=True, exist_ok=True)
-            (to / "part").write_bytes(C.copy(head, rows, at, C.chosen(rows, at, int(seed) if seed else None), kind))
+            (to / "part").write_bytes(C.copy(head, rows, at, C.chosen(rows, at, int(seed.rstrip("a")) if seed else None, seed.endswith("a")), kind))
             (to / "part").rename(to / "Supplement_data.csv")
     return place
 
@@ -124,7 +125,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("originals", type=Path); p.add_argument("work", type=Path); p.add_argument("program", nargs="*")
     p.add_argument("--row", type=int); p.add_argument("--lot", type=int); p.add_argument("--seed", type=int, default=1); p.add_argument("--all", action="store_true")
-    p.add_argument("--copies"); p.add_argument("--controls", type=int, default=0); p.add_argument("--show"); p.add_argument("--pick"); p.add_argument("--write", type=Path)
+    p.add_argument("--copies"); p.add_argument("--controls", type=int, default=0); p.add_argument("--apart", action="store_true"); p.add_argument("--show"); p.add_argument("--pick"); p.add_argument("--write", type=Path)
     p.add_argument("--most", type=int, default=20); p.add_argument("--limit", type=int, default=120)
     a = p.parse_args()
     R, C, work = load("rerun", TOP / "tools/rerun.py"), load("copies", HERE.with_name("copies.py")), a.work.resolve()
@@ -141,7 +142,7 @@ def main():
     if not todo:
         sys.exit("no such command in commands.csv")
     published = prepare(R, originals, work)
-    tables = kinds + [f"{k}_{n:02d}" for k in kinds if k != "single" for n in range(1, a.controls + 1)]
+    tables = kinds + [f"{k}_{n:02d}{'a' * a.apart}" for k in kinds if k in (("trains", "gone", "all") if a.apart else set(C.KINDS) - {"single"}) for n in range(1, a.controls + 1)]
     place, changed = R.trees(work / "names", made(C, published, work, tables), work)
     changed.pop("plain")
     names = {}
@@ -178,7 +179,7 @@ def main():
                 number = [v for v in by_lot if re.fullmatch(r"[-+\d.e]+", v)]
                 found = ", ".join(f"{v} {n}" for v, n in collections.Counter(by_lot).most_common()) if len(number) < len(by_lot) else " ".join(sorted(by_lot, key=float))
                 signed = f" (above 0 in {sum(float(v) > 0 for v in number)})" if number and any("." in v for v in number) else ""
-                print(f"      {kind} {brief(values[kind].get(what, 'none'))}" + f"; {len(by_lot)} controls: {found}{signed}" * bool(by_lot), flush=True)
+                print(f"      {kind} {brief(values[kind].get(what, 'none'))}" + f"; {len(by_lot)} controls{' apart' * a.apart}: {found}{signed}" * bool(by_lot), flush=True)
     for page, line, steps in R.blocks({c["program"] for c in todo}, set(every("*.py")))[0]:
         more = [s for s in steps if s["id"] is not None and s["program"] in EARLIER]
         if more and not any(s["program"] == EARLIER[more[0]["program"]][0] for s in steps):
@@ -220,7 +221,8 @@ def main():
                 why = R.last(plain) or "no message" if plain["code"] else ""
                 if free and not why and (plain["code"] != first["code"] or R.moved(first, plain, runs[0][1]["passes"].get("again", [first] * (k + 1))[k])):
                     why = "without its own checks it gives another output on the published table"
-                word, note = ("does not run here", why) if why else R.verdict(block, k, t, set(changed[t]))
+                quick = "_" in t and (a.pick or a.show)          # to compare every line of a control can take a minute, and only its numbers are asked for
+                word, note = ("does not run here", why) if why else ("", "") if quick else R.verdict(block, k, t, set(changed[t]))
                 word = found[t] = {"differs": "other", "not read": "reads none of it", "error": "does not run here"}.get(word, word)
                 b = block["passes"].get(t, block["passes"]["plain"])[k]
                 if "_" not in t:

@@ -1,6 +1,6 @@
 """Counts the days, whales and trains behind every changed word: on the published table, on the copies of copies.py and on their controls.
 
-  python3 experiments/norway-trains/denominators.py Supplement_data.csv [T-2980 ...] [--controls 20] [--write OUT.csv]
+  python3 experiments/norway-trains/denominators.py Supplement_data.csv [T-2980 ...] [--controls 20] [--apart] [--write OUT.csv]
 
 It runs the scoring program of each study on every table and looks at each check when it ends. Three of the programs report days, whales and
 trains themselves. In T-2980, T-2981, T-2982 and T-4786 the whales are counted from the rows that the check used, and in T-3121 from its matched
@@ -8,6 +8,7 @@ pairs. T-360 has two days with the two whales of a pair each, so there the numbe
 The effect is the average over days that the study tests, and p the one of the days. For T-3121 the effect is the gain of its forecast, and for
 T-360 the lead in percentage points. Both are judged without a p.
 A copy passes the programs' test of the published file's SHA-256. Nothing else in them changes. The programs run in this process, without a fence.
+With --apart it counts only the controls of trains, gone and all in which no train of the copy is drawn (copies.py --apart).
 All studies with 20 controls of each copy take about 18 minutes. Needs numpy."""
 import argparse, collections, contextlib, csv, hashlib, importlib.util, io, re, runpy, sys, tempfile
 from pathlib import Path
@@ -84,7 +85,7 @@ def count(program, table):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("table", type=Path); p.add_argument("study", nargs="*"); p.add_argument("--controls", type=int, default=20); p.add_argument("--write", type=Path)
+    p.add_argument("table", type=Path); p.add_argument("study", nargs="*"); p.add_argument("--controls", type=int, default=20); p.add_argument("--apart", action="store_true"); p.add_argument("--write", type=Path)
     a = p.parse_args()
     head, rows, at = C.table(a.table)
     tables, got = {"published": a.table.read_bytes()}, []
@@ -92,16 +93,17 @@ def main():
     def made(name):
         if name not in tables:
             kind, _, seed = name.partition("_")
-            tables[name] = C.copy(head, rows, at, C.chosen(rows, at, int(seed) if seed else None), kind)
+            tables[name] = C.copy(head, rows, at, C.chosen(rows, at, int(seed) if seed else None, bool(seed) and a.apart), kind)
             Digest.copies.add(SHA256(tables[name]).hexdigest())
         return tables[name]
     hashlib.sha256 = Digest
     for study in a.study or STUDIES:
         folder, kinds, checks, unit = STUDIES[study]
         program = HERE.parents[1] / folder if folder.endswith(".py") else HERE.parents[1] / folder / "score.py"
-        groups = {"published": ["published"]}
+        groups = {} if a.apart else {"published": ["published"]}
         for kind in kinds.split():
-            groups |= {kind: [kind], f"controls of {kind}": [f"{kind}_{n}" for n in range(1, a.controls + 1)]}
+            lot = [f"{kind}_{n}" for n in range(1, a.controls + 1)]
+            groups |= {kind: [kind], f"controls of {kind}": lot} if not a.apart else {f"controls of {kind} without its trains": lot} if kind in ("trains", "gone", "all") else {}
         runs = {name: count(program, made(name)) for names in groups.values() for name in names}
         for check in checks.split(",") if "," in checks else checks.split():
             for group, names in groups.items():

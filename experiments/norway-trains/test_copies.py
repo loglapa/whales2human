@@ -37,6 +37,8 @@ def main():
             result = list(csv.DictReader(stream))
         if args:
             assert {r["ind"] for r in result if r["Focal"] == "FALSE"} == lot
+        if "--apart" in args:
+            assert all(r["sfromtot"] != "2" for r in result if r["label"] == "weak")
         assert len(result) == 12
         assert len({(r["ind"], r["sfromtot"]) for r in result}) == 12
         for field, mark, n in (("label", "weak", 1), ("ExposureType", "after", 2)):
@@ -46,6 +48,7 @@ def main():
         run(folder, [])
         for seed in range(1, 21):
             run(folder, ["--control", str(seed)])
+            run(folder, ["--control", str(seed), "--apart"])
 
 
 if __name__ == "__main__":

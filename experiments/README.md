@@ -8,6 +8,8 @@
 
 [T-5618 · CI01 card change](../theories/failed/ci01-card.md) · [#5618](https://github.com/DenisSergeevitch/whales2human/pull/5618) · The restart matches exactly. One shift misses recording boundaries by at least 6,378 s. [Replay](ci01-card/audit.py) · [Plan](ci01-card/plan.md)
 
+[T-2695 · One extra first-event clock](quiet-two-clocks/README.md) · [#5639](https://github.com/DenisSergeevitch/whales2human/pull/5639) · What can we tell about a quiet restart before an outside call, and without the outside call? [Frozen plan](quiet-two-clocks/plan.md), [results](quiet-two-clocks/population.csv). Run `python3 -I experiments/quiet-two-clocks/replay.py --check` (NumPy).
+
 [T-5499 / T-2695 · Can the earlier quiet-listener opportunity stay enrolled?](prospective-quiet/README.md) · [#5624](https://github.com/DenisSergeevitch/whales2human/pull/5624) · Exact synthetic histories, encounter-level decisions and an independent arithmetic check.
 
 [T-4060 · Clock of station 16](quake-clock/README.md) · [#5545](https://github.com/DenisSergeevitch/whales2human/pull/5545) · [Plan](quake-clock/plan.md) · Run `python3 -I experiments/quake-clock/clock.py LEVELS score` with numpy and twelve files of sound levels. Expect `-> UTC` six times.
@@ -31313,6 +31315,19 @@ Expect companions against strangers at -0.1, -0.8, -1.3 and 0.0% ([output](forec
 **From the audio.** `minutes.py` makes the three tables of minutes from the tracks of `scan.py`, with `heading.py` and `vertical.py` of [#2272](https://github.com/DenisSergeevitch/whales2human/pull/2272). The click intervals come from [the whale ahead or behind](#the-whale-ahead-or-behind). No step needs a manual decision.
 
 [The 5–<15° follow-up](t2331-near-bearing-sideways/README.md) compares recent and older candidate motion on the same minutes and did not meet the coverage rule. Run `python -I experiments/t2331-near-bearing-sideways/check.py` from the repository root. Expect agreement on 336 matched issues across both bearing bands and partitions.
+
+## T-5636 · The follower's share without planting
+
+[T-5636](follower-share/README.md) · [Plan](follower-share/plan.md), public in `a31198c8d5` before any program · [Checks](follower-share/check.txt) · [Trial](follower-share/trial.txt) · [Counted again](follower-share/recount.txt) · Programs [share.py](follower-share/share.py), [recount.py](follower-share/recount.py) and [tests](follower-share/test_share.py). The next step of T-5622. Made-up whales only; there is no score command. Needs numpy; reads the committed forecast tables.
+
+~~~sh
+python3 -I -B experiments/follower-share/test_share.py                                        # made-up arrays
+python3 -I -B experiments/follower-share/share.py check                                       # 23 lines, each PASS, about a second
+python3 -I -B experiments/follower-share/share.py trial                                       # 404 lines; GATE open no is line 395, then 3 DAYS and 6 FADE lines; about two minutes
+python3 -I -B experiments/follower-share/recount.py | diff experiments/follower-share/recount.txt -
+~~~
+
+`check` and `trial` rewrite their files the same to the byte (`git status` stays clean). The last command prints nothing. No manual step.
 
 ## T-5622 · Could the near companions exclude a follower?
 
@@ -75482,3 +75497,16 @@ shasum -a 256 COPY/S19A.csv COPY/dialogues.csv
 ```
 
 Expect `1079 codas changed` for S19A and `1162 codas changed` for the dialogues, then `Matched 3799 codas, 0 with another number. Split: 0 recordings of S01, 0 of S19A`. The two sums are `ab2a5f8741134182a2d666852fe8aa02f41b1254fdf38fb2ba072821642e67cf` and `76b5f8b1b98056fc402d30ad1a20b02d4fe7e492f0b195f61322d60f1b39e8ad`. How to run a single command again stands [on the page](conversation-borders/README.md#use-it).
+
+[T-4566 · Causal turn windows at a trained false-alert budget](causal-turn-budget/README.md) · [plan](causal-turn-budget/plan.md) · [decision](causal-turn-budget/results/decision.json). A shorter window recovers more known finite turns; two frozen gates fail on synthetic bearings.
+
+## Norwegian click trains read as their authors read them
+
+[Result](norway-trains/README.md) · [Plan with dated notes](norway-trains/plan.md) · [The changed words, sentences and effects](norway-trains/changes.csv) · [Every command](norway-trains/commands.csv) · [Days, whales and trains behind each word](norway-trains/denominators.csv). In [S299R](../SOURCES.md#s299r-regular-search-trains) `Focal` does not say whose clicks a train holds, and one regular train in five is a fragment that the authors leave out. [copies.py](norway-trains/copies.py) writes six copies of the table that read these marks as the authors do, [replay.py](norway-trains/replay.py) runs a published command on the table and on the copies, [denominators.py](norway-trains/denominators.py) counts what stands behind a word, and [fragments.py](norway-trains/fragments.py) compares the fragments with the other trains. `Supplement_data.csv` is the file pinned in the source entry, and `OUT` a new folder. Python 3.9 or later. Only the programs that `replay.py` and `denominators.py` start need packages.
+
+```sh
+python3 -I experiments/norway-trains/copies.py Supplement_data.csv OUT
+python3 -I experiments/norway-trains/fragments.py Supplement_data.csv
+```
+
+Expect for the copies 1,600, 1,478, 1,478, 3,018, 37 and 5,042 changed rows with the [six checksums of the plan](norway-trains/plan.md#copies), and then `7,466 regular trains, 1,478 doubtful, 434 of them a single click`. How to run one command again stands [on the page](norway-trains/README.md#use-it).
