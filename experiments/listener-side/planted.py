@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score as s  # noqa: E402
 
 # (name, share of fast openings among calls with the caller gone, among the others)
-SCENES = [("nothing", .5, .5), ("half of W02, 75% and 40% gone", .75 / 1.15, .25 / .85), ("W02 as published, 19 of 20 and 2 of 25 gone", 19 / 21, 1 / 24)]
+SCENES = [("nothing", .5, .5), ("weaker planting, fast given gone 15/23 and given back 5/17", .75 / 1.15, .25 / .85), ("W02-derived planting, fast given gone 19/21 and given back 1/24", 19 / 21, 1 / 24)]
 
 
 def impossible(cs, out):

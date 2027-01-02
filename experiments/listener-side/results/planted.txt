@@ -6,5 +6,5 @@ Impossible courses in the real outcomes: False
 --power, W02 as published for deep first calls, sinking 0: 500 of 500 rounds hold one
 --power, W02 as published for deep first calls, sinking 1.5: 500 of 500 rounds hold one
 planted openings, nothing: three requirements met in 6 of 300, all four in 4
-planted openings, half of W02, 75% and 40% gone: three requirements met in 57 of 300, all four in 55
-planted openings, W02 as published, 19 of 20 and 2 of 25 gone: three requirements met in 280 of 300, all four in 280
+planted openings, weaker planting, fast given gone 15/23 and given back 5/17: three requirements met in 57 of 300, all four in 55
+planted openings, W02-derived planting, fast given gone 19/21 and given back 1/24: three requirements met in 280 of 300, all four in 280
