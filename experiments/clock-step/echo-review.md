@@ -49,7 +49,7 @@ also keeps #5577. Use `detect_audio` for two sample arrays at 60 kHz.
 | Output | How to use it |
 |---|---|
 | `echo_switch` | A verified reversal accounts for the change within 12 ms. No clock estimate. |
-| `step_with_echo` | An abrupt residual of at least 20 ms remains. Inspect `step_ms`, the residual after accounting for the swap. |
+| `step_with_echo` | The original lag fit passed the step screen. After subtracting the estimated swap effect, the residual magnitude is at least 20 ms. `step_ms` gives its rounded signed value. |
 | `step` | Original clock candidate survives without a net reversal. |
 | `echo_unresolved` | A channel changed between its ends without a supported paired change. Check the recording log. Do not infer clock continuity. |
 | `ambiguous` | Gradual change, weak echo evidence, short coverage or an intermediate residual. No clock estimate. |
@@ -58,7 +58,12 @@ The [other statuses](README.md) retain their original meaning. Read
 `baseline_status` when present, `lag_change_b_ms` for the apparent change
 and `echo_effect_ms` for the part explained by a swap. `arrival_time_a_ms`
 is the timing of the observed lag change, not separate timestamps for
-two causes. A null `time_a_ms` is never a point estimate.
+two causes. The screen tests the shape of the original lag change.
+It does not fit the residual trajectory. For instance, a fitted change
+of +185 ms minus a swap estimate of +155 ms leaves +30 ms whether
+that remainder accumulated gradually or arrived in one step. Testing
+a swap combined with a gradual drift would help distinguish these cases.
+A null `time_a_ms` is never a point estimate.
 `echo_a` and `echo_b` report the check on each channel. The candidate
 delay is in samples (60 samples per ms). For a moving path use
 `track_samples`. A peak in state `none` is unsupported. Inspect clocks
@@ -98,6 +103,10 @@ flagged 34. All 34 were explained. Overall 52 had an echo explanation,
 non-cancelling splice, 26 of 48 received a clock estimate. All 26
 were within 6 ms and 24 had points within 5 s. The remaining 22
 were ambiguous. The 8 exact cancellations are separate.
+
+The `old_point` and `new_point` columns in [the scored edits](echo-results/final.csv)
+require both a size hit (within 12 ms) and a time within 5 s.
+A zero can mean a size miss even when the time is exact.
 
 ## Reproduce and inspect
 
