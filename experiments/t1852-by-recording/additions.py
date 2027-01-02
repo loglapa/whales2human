@@ -37,7 +37,7 @@ def collapsed(records, mode=R.MODE):
 def _draw_both(i):
     """Same cuts and shuffle seeds as by_recording._draw, with the p of the order gain as well."""
     rng = random.Random(R.SEED_C * 1000 + i)
-    seqs = [c for _, c in collapsed(R.random_cut_records(_KEPT, rng))]
+    seqs = R.supported_sequences(R.random_cut_records(_KEPT, rng), R.MODE)
     obs_aba = T.aba_stats(seqs)[0]
     enc, sym2ch = T.encode_sequences(seqs)
     obs_lz = T.lz_entropy_encoded(enc)

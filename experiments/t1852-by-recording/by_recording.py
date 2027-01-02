@@ -82,12 +82,37 @@ def random_cut_records(kept, rng):
     return recs
 
 
+def require_replication(result):
+    """Compare A at the precision stated by T-1852 before running B."""
+    counts = dict(n_seqs=30, n_days=30, n_sym=704, n_triples=644, n_aba=318)
+    metrics = dict(obs_aba="0.4938", null_aba="0.4602", aba_excess="0.0336",
+                   p_aba="0.0010", lz_gain="0.0379", p_lz="0.0250")
+    if not result.get("supported"):
+        raise ValueError("A: insufficient support")
+    for key, expected in counts.items():
+        if result.get(key) != expected:
+            raise ValueError(f"A: {key} expected {expected}, got {result.get(key)}")
+    for key, expected in metrics.items():
+        if key not in result or format(result[key], ".4f") != expected:
+            raise ValueError(f"A: {key} expected {expected}, got {result.get(key)}")
+
+
+def supported_sequences(records, mode):
+    """Stop on an unsupported cut rather than changing the draw denominator."""
+    tagged = [(r["day"], T.collapse_sequence(r["COUNT"], mode)) for r in records]
+    kept = [(day, c) for day, c in tagged if len(c) >= T.MIN_COLLAPSED]
+    days = len({day for day, _ in kept})
+    symbols = sum(len(c) for _, c in kept)
+    triples = symbols - 2 * len(kept)
+    if days < 5 or symbols < 100 or triples < 80:
+        raise ValueError(f"C: insufficient support ({days} days, {symbols} symbols, {triples} triples)")
+    return [c for _, c in kept]
+
+
 def light_score(records, mode, n_shuf, seed):
     """A-B-A excess and order gain with the shuffle and measures of T-1852, no leave-one-out."""
-    seqs = [c for c in (T.collapse_sequence(r["COUNT"], mode) for r in records) if len(c) >= T.MIN_COLLAPSED]
+    seqs = supported_sequences(records, mode)
     obs_aba, _, n_aba, n_tri = T.aba_stats(seqs)
-    if not seqs or n_tri == 0:
-        return dict(n_seqs=len(seqs), n_tri=n_tri, excess=math.nan, lz_gain=math.nan)
     enc, sym2ch = T.encode_sequences(seqs)
     obs_lz = T.lz_entropy_encoded(enc)
     null_aba, null_lz = [], []
@@ -163,6 +188,7 @@ def main():
     print("T-1852 gives: 30 seqs, 704 symbols, 644 triples; A-B-A 0.4938 vs 0.4602, excess +0.0336, p=0.0010; LZ gain +0.0379, p=0.0250")
     a = T.evaluate_order(day_records(kept), "COUNT", MODE, block=T.BLOCK_PRIMARY, n_shuf=T.N_SHUF, seed=SEED_A)
     T.print_order_block("A", a)
+    require_replication(a)
 
     print("\n==== B. The test: one sequence per unbroken run of one recording ====")
     recs_b = recording_records(kept)
@@ -188,7 +214,7 @@ def main():
     print(f"  triples per draw   : median {q(tri, .5)}, 2.5% {q(tri, .025)}, 97.5% {q(tri, .975)}   (B: {b.get('n_triples')})")
     print(f"  A-B-A excess       : median {q(ex, .5):+.4f}, 2.5% {q(ex, .025):+.4f}, 97.5% {q(ex, .975):+.4f}")
     print(f"  order gain (LZ)    : median {q(lz, .5):+.4f}, 2.5% {q(lz, .025):+.4f}, 97.5% {q(lz, .975):+.4f}")
-    if b.get("supported") is not None and "aba_excess" in b:
+    if b.get("supported") and "aba_excess" in b:
         below = sum(1 for x in ex if x <= b["aba_excess"])
         print(f"  draws with an A-B-A excess at or below that of B ({b['aba_excess']:+.4f}): {below} of {len(ex)}")
         below = sum(1 for x in lz if x <= b["lz_gain"])
