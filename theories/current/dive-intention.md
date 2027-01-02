@@ -20,6 +20,11 @@ The [five-second pitch check](../failed/recipient-pitch.md) used the same develo
 
 ## What two tags showed
 
+The [nine surface entries in T-4413](../failed/who-goes-down.md#can-we-add-the-callers-movement)
+cannot supply the caller's previous movement through the published two-tag
+links. A new comparison needs a source identified independently of which tag
+recorded the call and movement from both animals before departure.
+
 [Comparing Fork with herself on earlier days](../failed/fork-swap.md),
 the fast-opening rule beat the substitute in six of 55 cases, each time
 by leaving the speed forecast alone. Requiring a second tag to support

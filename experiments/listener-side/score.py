@@ -2,7 +2,8 @@
 beyond what the companion's own movement at that moment tells? Rules: plan.md beside this file.
 
     python -I experiments/listener-side/score.py DATA --coverage     predictors only, no outcome is read
-    python -I experiments/listener-side/score.py DATA --power        simulated outcomes on the real predictors
+    python -I experiments/listener-side/score.py DATA --power        invented outcomes on the real predictors, three of the four requirements
+    python -I experiments/listener-side/score.py DATA --power-four N the same with the rotated flags, for scene N from 0 to 5
     python -I experiments/listener-side/score.py DATA --out FOLDER   the score
 
 DATA holds S19A/ and S06/ as named in experiments/inputs.sha256. Needs NumPy and SciPy."""
@@ -11,11 +12,14 @@ import collections
 import csv
 import hashlib
 import itertools
+import os
 import sys
 from pathlib import Path
 
-import numpy as np
-from scipy.ndimage import median_filter
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_name, "1")       # small matrices: more threads only slow them down
+import numpy as np  # noqa: E402
+from scipy.ndimage import median_filter  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -78,9 +82,9 @@ class Tag:
         return self.i(t + DELAY + HORIZON + VISIT) < self.n
 
     def gone(self, t):
-        """No five consecutive seconds at 10 m or less inside the scoring window"""
+        """No visit of 5 s or more at 10 m or less begins, or goes on, from 60 s to 21 min after t"""
         a, b = self.i(t + DELAY), self.i(t + DELAY + HORIZON)
-        return int(not any(min(y, b) - max(x, a) >= VISIT * FS for x, y in self.visits if x < b))
+        return int(not any(min(y, b) > max(x, a) and y - max(x, a) >= VISIT * FS for x, y in self.visits if x < b))
 
 
 def to_date(tag, t):
@@ -245,25 +249,70 @@ def coverage(cs):
               *(cell[f, s] for f in (1, 0) for s in ("up", "sink", "deep")), "|", sum(c["measured"] for c in g), sum(c["listed"] for c in g))
 
 
+SCENES = [(name, fast, slow, sink) for name, fast, slow in (("nothing", .5, .5), ("half of W02", .75, .4), ("W02 as published for deep first calls", .95, .08))
+          for sink in (0, 1.5)]
+
+
+def invented(cs, rng, p_fast, p_slow, sink):
+    """One invented outcome for each case. The cases of a ten-minute block of a caller share one random draw, but each case has its own threshold,
+    from its own opening and its companion's own sinking. So two cases of one block can end differently: the draw is shared, the fate is not"""
+    draw = {k: rng.random() for k in sorted({(c["caller"], c["block"]) for c in cs})}
+    shift = {k: rng.normal(0, .5) for k in sorted({c["date"] for c in cs})}
+    y = []
+    for c in cs:
+        p = p_fast if c["fast"] else p_slow
+        e = np.log(p / (1 - p)) + sink * (1 if c["speed"] >= .5 else -.3) + shift[c["date"]]
+        y.append(float(draw[c["caller"], c["block"]] < 1 / (1 + np.exp(-e))))
+    return np.array(y)
+
+
+def three(v):
+    """The requirements of the plan without the fourth, the rotated flags"""
+    return v.mean() >= .02 and flips(v) <= .05 and np.sort(v)[:-1].mean() > 0
+
+
 def power(cs, rounds=2000):
-    """Outcomes made up on the real predictors: one uniform draw per caller block, with case-specific thresholds that can yield different outcomes"""
+    """How often invented outcomes on the real predictors meet THREE of the four requirements. The rotations are not run here, see power_four"""
+    flags = collections.defaultdict(set)
+    for c in cs:
+        flags[c["caller"], c["block"]].add(c["fast"])
+    print(f"\nTHREE OF THE FOUR REQUIREMENTS: size, whole dates, without the best date. Rotated flags are not run. {rounds} rounds")
+    print(f"{sum(len(f) > 1 for f in flags.values())} of {len(flags)} blocks hold fast and slower openings")
     rng = np.random.default_rng(20270101)
-    for name, p_fast, p_slow in (("nothing", .5, .5), ("half of W02", .75, .4), ("W02 as published for deep first calls", .95, .08)):
-        for sink in (0, 1.5):
-            hit = pos = 0
-            for _ in range(rounds):
-                draw = {k: rng.random() for k in sorted({(c["caller"], c["block"]) for c in cs})}
-                shift = {k: rng.normal(0, .5) for k in sorted({c["date"] for c in cs})}
-                y = []
-                for c in cs:
-                    p = p_fast if c["fast"] else p_slow
-                    e = np.log(p / (1 - p)) + sink * (1 if c["speed"] >= .5 else -.3) + shift[c["date"]]
-                    y.append(float(draw[c["caller"], c["block"]] < 1 / (1 + np.exp(-e))))
-                g, _ = gain(cs, np.array(y))
-                v = np.array(list(g.values()))
-                ok = v.mean() >= .02 and flips(v) <= .05 and np.sort(v)[:-1].mean() > 0
-                hit, pos = hit + ok, pos + (v.mean() > 0)
-            print(f"{name}; B's sinking moves the log odds by {sink}: rule passes {hit / rounds:.2f}, gain above zero {pos / rounds:.2f}", flush=True)
+    for name, p_fast, p_slow, sink in SCENES:
+        hit = pos = split = 0
+        for _ in range(rounds):
+            y = invented(cs, rng, p_fast, p_slow, sink)
+            ends = collections.defaultdict(set)
+            for c, q in zip(cs, y):
+                ends[c["caller"], c["block"]].add(q)
+            v = np.array(list(gain(cs, y)[0].values()))
+            hit, pos, split = hit + three(v), pos + (v.mean() > 0), split + any(len(e) > 1 for e in ends.values())
+        print(f"{name}; B's sinking moves the log odds by {sink}: three requirements met {hit / rounds:.2f}, gain above zero {pos / rounds:.2f}, "
+              f"rounds with both outcomes in a block {split}", flush=True)
+
+
+def power_four(cs, number, rounds=200, turns=99):
+    """The same with the fourth requirement, for one scene with its own seed: fewer rounds, and 99 rotations in place of 999"""
+    name, p_fast, p_slow, sink = SCENES[number]
+    rng = np.random.default_rng([20270102, number])
+    some = both = 0
+    for _ in range(rounds):
+        y = invented(cs, rng, p_fast, p_slow, sink)
+        g, base = gain(cs, y)
+        v = np.array(list(g.values()))
+        if not three(v):
+            continue
+        some += 1
+        above = 0
+        for _ in range(turns):
+            above += np.mean(list(gain(turned(cs, rng), y, base=base)[0].values())) >= v.mean() - 1e-12
+            if (1 + above) / (turns + 1) > .05:
+                break
+        else:
+            both += 1
+    print(f"ALL FOUR REQUIREMENTS, {rounds} rounds, {turns} rotations · {name}; B's sinking moves the log odds by {sink}: "
+          f"three met {some / rounds:.3f}, all four met {both / rounds:.3f}")
 
 
 def report(cs, name, say, **kw):
@@ -369,13 +418,16 @@ def main():
     ap.add_argument("data", type=Path)
     ap.add_argument("--coverage", action="store_true")
     ap.add_argument("--power", action="store_true")
+    ap.add_argument("--power-four", type=int, choices=range(len(SCENES)))
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
     tags = {t: Tag(a.data, t) for t in CLOCK}
     count = collections.Counter()
-    blind = a.coverage or a.power
+    blind = a.coverage or a.power or a.power_four is not None
     cs = cases(a.data, tags, count, outcome=not blind)
     if blind:
+        if a.power_four is not None:
+            return power_four(cs, a.power_four)
         for k, v in count.items():
             print(f"{k}: {v}")
         coverage(cs)

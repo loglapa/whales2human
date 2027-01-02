@@ -79,3 +79,11 @@ The wearer label follows loudness and can name the wrong whale. Seven dates, one
 - **T-325.** "All in this study too" holds for its four dates. At least one of its cases, 078c calling, probably lies behind the cut.
 - **Simulation.** `--power` went through a set in random order and left out the limit of 0.02 bits. Repaired, with 2,000 rounds, half of W02's strength passes in 13 to 17%, not 10 to 12%. The other rows hold.
 - **Not said above:** predictors are standardised with the case weights. "The caller's coda before this one" is the last eligible one within ten minutes.
+
+Second note, 2027-01-02, after the review by @DenisSergeevitch in [#5610](https://github.com/DenisSergeevitch/whales2human/pull/5610). Nothing above was changed.
+
+- **"One fate for each ten-minute block" is wrong.** The cases of a block share one random **draw**. Each case compares it with its own threshold, which depends on its own opening, its companion's sinking and the date. So cases of one block can end differently. 11 of the 61 blocks hold fast and slower openings. At half of W02's strength, with no effect of sinking, 1,980 of 2,000 rounds had at least one block with both outcomes. In the real data one block of 61 has both.
+- **The rates are for three of the four requirements:** size, whole dates, and without the best date. The plan said "without the rotations", the page and the printed output did not. `--power-four` now adds the rotated flags: with 200 rounds and 99 rotations all four are met in 0.5% of rounds if the call tells nothing, in 16.5% at half of W02's strength and in 92.5 to 94.5% at its full strength.
+- **Where the program is stricter or looser than the text.** A companion needs 66.4 s of record before the first click, not 65. The caller's record must reach 5 s past the horizon. A stay at the surface that begins before the end of the 21st minute counts even if its five seconds end after it. None of this is a change of the program.
+- **The outcome cannot see an early warning.** A caller at 10 m or less counts as gone only if it leaves within 60 s. `after.py`, part 12, shows what came later.
+- **Rows with several codas.** Lines 176, 293, 396, 860, 1238 and 1340 of S19A hold two codas each, line 396 three, and were not left out. `after.py`, part 11, gives the score without them.

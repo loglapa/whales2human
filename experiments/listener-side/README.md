@@ -4,7 +4,7 @@ Does a tagged caller's fast opening tell a tagged companion more about the calle
 
 | File | What it does |
 | --- | --- |
-| [score.py](score.py) | The planned score and the planned attempts to break it. `--coverage` counts predictors, `--power` invents outcomes, neither reads a real one |
+| [score.py](score.py) | The planned score and the planned attempts to break it. `--coverage` counts predictors, `--power` and `--power-four` invent outcomes, none of them reads a real one |
 | [after.py](after.py) | Looks made after the score. They change no verdict |
 | [recount.py](recount.py) | A second program, written from the plan alone before its writer saw `score.py` or a result. Two things were added after that blind run: the weights in the standardisation, and the comparison case by case |
 | [results/](results/) | Printed output, and [one row for each case](results/cases.csv): row of S19A, caller, companion, fast, gone, bits of the state alone. No data of the sources is copied |
@@ -16,9 +16,10 @@ You need `S19A/dswp-2014-2016-retagged-maor-2025.csv` and 17 files of S06 in a f
 ```sh
 python -I experiments/listener-side/score.py D --coverage
 python -I experiments/listener-side/score.py D --power
+for n in 0 1 2 3 4 5; do python -I experiments/listener-side/score.py D --power-four $n & done; wait
 python -I experiments/listener-side/score.py D --out experiments/listener-side/results
 python -I experiments/listener-side/after.py D
 python -I experiments/listener-side/recount.py . D experiments/listener-side/results/cases.csv
 ```
 
-Expect 818 cases on 7 dates, a mean gain of +0.3370 bits, p .0703 over whole dates and `VERDICT: not shown`. The recount should agree on 818 of 818 cases. Each command takes seconds, the score under a minute. No manual step.
+Expect 818 cases on 7 dates, a mean gain of +0.3370 bits, p .0703 over whole dates and `VERDICT: not shown`. The recount should agree on 818 of 818 cases. `--power` reports three of the four requirements and takes about a minute. `--power-four` adds the rotated flags, one scene for each process, about a minute each. The score takes under a minute, the rest seconds. No manual step.

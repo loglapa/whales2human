@@ -2,7 +2,7 @@
 
 **Not shown.** A tagged companion that knows its own depth and speed would have foretold the caller's next 20 minutes better with the caller's opening than without it on 6 of 7 dates, by 0.34 bits a date. The seventh date, 10 April 2015, goes strongly the other way, and the planned test over whole dates gives p = .070 against a limit of .05. That is a near miss that hangs on one date. It is no evidence that the call tells nothing.
 
-**The call did not announce a dive. It came from a dive that had begun.** All 175 fast openings followed by 20 minutes away were made by a caller already sinking at 0.5 m/s or faster. None of the 43 made by a caller that was not sinking was followed by such an absence. Of 247 listed calls made at 10 m or less, none came within two minutes before a long dive. The soonest came 274 s before.
+**The fast openings that fitted came from dives already begun.** All 175 that were followed by 20 minutes away were made by a caller already sinking at 0.5 m/s or faster, and none of the 43 others was. Part of this lies in the question: a caller at the surface counts as gone only if it leaves within a minute. None of 247 listed calls made at 10 m or less came that shortly before a dive of 20 minutes, the soonest 274 s before. Whether a call warns of a dive five minutes or more ahead [was not tested](#found-in-review).
 
 2 January 2027 · exploratory, all recordings reused · @omgovich · [#5610](https://github.com/DenisSergeevitch/whales2human/pull/5610) · parent [W02](../../discoveries/dive.md) · [plan, public before the score](https://github.com/omgovich/whales2human/blob/e5b7790576/experiments/listener-side/plan.md) · [score](../../experiments/listener-side/results/output.txt) · [looks after the score](../../experiments/listener-side/results/after.txt) · [replay](../../experiments/listener-side/README.md)
 
@@ -34,7 +34,7 @@ The closest result, [T-325](paired-stay.md), asked whether the *other* whale sta
 | Saves 0.02 bits or more | +0.337 | yes |
 | **Signs of whole dates turned, p ≤ .05** | **.070** | **no** |
 | Above zero without the best date | +0.240 | yes |
-| Flags rotated along each caller's calls, p ≤ .05 | .001 | yes |
+| Flags rotated along each caller's calls, p ≤ .05 | .001, the least that 999 rotations can give | yes |
 
 All four were needed. The rotation is the weakest of them: it also parts the flag from the caller's own dive, so it mostly repeats W02. 29 April 2014 has no fast opening at all and gains only because slower calls there meant staying. On 10 April both whales also went down on slow calls of the type `1+1+3`, so a slower opening did not mean that the caller stays. 18 of these cases come from the first ten minutes after one tag went on.
 
@@ -69,6 +69,8 @@ The difference is there, but it does not carry a forecast: with these 581 cases 
 
 Counting the 20 minutes from 0, 30 or 120 s after the call changes no outcome, so these planned variants are no separate checks.
 
+With five dates p cannot fall below .031 and with four not below .063, so the line on codas that both tags list could not pass.
+
 Some lines lie under .05. They were planned as attempts to break a pass, none was to decide, and we do not pick one now. Two lines suggest what the opening is, with 10 April again against the other six dates in both:
 
 - **Much of it is not news at this one call.** If a listener remembers whether the caller's last coda within ten minutes was fast, this one adds +0.04 to +0.21 bits on six dates and −0.40 on the seventh.
@@ -77,14 +79,16 @@ Some lines lie under .05. They were planned as attempts to break a pass, none wa
 ## Looks after the score
 
 - **The state is a weak rival.** It costs 0.91 bits against 0.97 for one constant. The opening alone costs 0.62. So the gain is over little knowledge, and these pairs do not share one timetable closely enough for a companion to foretell the caller from itself.
-- **The rule could pass.** With the answer itself as the cue the cost falls to 0.08 bits on average. In simulated rounds at W02's published strength the rule passed in 91 to 93%, at half of it in 13 to 17%. So a miss does not speak against a weaker link.
+- **The rule could pass.** With the answer itself as the cue the cost falls to 0.08 bits on average. In 2,000 simulated rounds **three of the four requirements**, without the rotated flags, were met together in 91 to 93% at W02's published strength and in 13 to 17% at half of it ([output](../../experiments/listener-side/results/power.txt)). With **all four**, in 200 rounds of 99 rotations, it was 93 to 95% and 17%, and 1% or less when the call tells nothing ([output](../../experiments/listener-side/results/power-four.txt)). So a miss does not speak against a weaker link. The simulation shares one random draw in each ten-minute block, not one fate: [what that means](../../experiments/listener-side/plan.md#notes-after-the-score).
 - **Which date is left out matters.** Without 10 April p is .016, without any other date .031 to .125, and without the 18 cases named above .047. Dropping what disagrees is not a test.
 
 ## Found in review
 
 - **The plan cut one tag too early, for a reason that was wrong.** 078c ends at 16,316 s in the plan, because we took its tag to have come loose. It stayed on to 36,143 s. Only 9 to 17 s are missing from its record at 16,346 s ([source](next-click.md#a-clock-that-is-11-seconds-off)). The cut drops 14 calls, ten of them fast, and all 14 callers were gone. They probably hold one of the two cases that T-325 wanted followed up. **With the whole record there are 832 cases, the gain is +0.339 and p = .055: still not shown.** With the companion not sinking the gain is +0.06 to +0.08, p .37 to .45, whatever number of missing seconds we assume. The planned score above stays as it was.
-- **The simulation did not repeat itself,** because it ran through a set in random order. Repaired, with 2,000 rounds: 13 to 17% at half strength, where the plan says 10 to 12%.
+- **The simulation did not repeat itself,** because it ran through a set in random order. Repaired, with 2,000 rounds: 13 to 17% at half strength, where the plan says 10 to 12%. Both are for three of the four requirements. @DenisSergeevitch pointed out that the plan also called the shared draw "one fate", and that the page did not say which requirements were run.
 - **The recount agrees on all 818 cases.** Before its writer saw our program it gave +0.333 bits and p = .078, because the plan does not say that predictors are standardised with weights. With weights it gives our numbers.
+- **An early warning could not show.** The first version of this page said that the call did not announce a dive. That was too strong, because a caller at the surface had one minute to leave. Ten of 37 fast calls and 36 of 210 slower ones made at 10 m or less came within ten minutes before a dive of 20 minutes, the ten from three ten-minute blocks on two dates. That is too little to tell. If the 20 minutes begin 5 or 10 minutes after the call, the opening saves +0.33 bits (p .063) or +0.21 (p .023). We tried these after the score, and they decide nothing.
+- **Six rows of the table hold two or three codas each** ([list](../../experiments/s19a-rows/README.md)). Without them the gain is +0.338 and p stays .070.
 
 ## What this cannot show
 
@@ -92,4 +96,4 @@ Seven dates off one island, all used before, and the caller's side of these outc
 
 ## Next
 
-Dives that an identified caller begins while a tagged companion stays at the surface or is on its way up, on new dates, with the calls at the surface marked from sound. Six dives with a companion that was not sinking are here. Before counting more of them, ask whether **any** coda comes before the dive. If none does, W02 is a sign of a dive under way and not a warning of one.
+Dives that an identified caller begins while a tagged companion stays at the surface or is on its way up, on new dates, with the calls at the surface marked from sound. Six dives with a companion that was not sinking are here. Before counting more of them, ask with an outcome made for it whether any coda foretells a dive that has not begun. If none does, W02 is a sign of a dive under way and not a warning of one.

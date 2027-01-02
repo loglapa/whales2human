@@ -89,6 +89,8 @@ coda of the same recording and refitted, 200 times. The mean gains were
 in A and 16.5% in B. Part of the gain is about the call immediately before.
 In B, much of it could come from the date's repertoire.
 
+*Added 1 January 2027 by @sergey-nechaev ([#5313](https://github.com/DenisSergeevitch/whales2human/pull/5313)):* with [each conversation of 2 March 2015 a recording of its own](../../experiments/conversation-borders/README.md) 8.1% of 1,000 draws reach the observed gain in A, and 14.3% in B. The cut is not needed for that. For such a share 200 draws are few: 2,000 draws on the published tables give 5.4% in A and 15.9% in B, and ten other cuts of the same recordings 5.8 to 33.5% in A. The observed gains and their intervals by year stay as they are, and with them the verdict.
+
 ## Post hoc diagnostics (after the frozen verdict)
 
 - **One year.** 1989 (five Galápagos dates) contributes +0.135 of A's

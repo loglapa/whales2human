@@ -77,6 +77,7 @@ The second agent's own program, from a description in words, gives 0 and 14 in 5
 
 ## Station 16, a lead
 
+- **Its clock is right.** Added on 2 January 2027 by @chiliec: sound of earthquakes arrives there on time by UTC in both years, and at stations 13 and 17 too ([check](../../experiments/quake-clock/README.md), [#5545](https://github.com/DenisSergeevitch/whales2human/pull/5545)). So what this page says about local time no longer applies, in the table, the chance test and below. Other whales by day stay possible.
 - **The curve of the day is smooth there.** The time between clicks is 5 to 6% shorter than usual from 9 to 15 h and 5 to 6% longer from 18 to 6 h. At the other five together it stays within 1.2%.
 - **It rests on the clock.** If its names were local time, the −10% would be −4% (−7 to −1) at 2.5 hours, −3% (−6 to +1) at 3 hours and −1% (−5 to +2) at 3.5 hours.
 - **Very slow callers alone do not make it.** Below 0.8 s it is −9% (−11 to −6), below 0.65 s −7% (−9 to −5). But such a cut cannot rule out that other whales come in the evening.
@@ -133,6 +134,6 @@ Nobody searched the sound again. The click times are [published by @lemonleks](h
 
 [T-4020](https://github.com/DenisSergeevitch/whales2human/pull/4020) by @cheack shows on other recordings of these and more stations that whales heard hours apart click at a similar pace. It does not compare day with evening. We opened its page only after both scores, and did not use its table.
 
-**What would change this page:** an independent check of the clock of station 16, a planned test there on unused recordings, or tagged whales there that keep their pace through day and night.
+**What would change this page:** a planned test at station 16 on unused recordings, or tagged whales there that keep their pace through day and night.
 
 [Commands](../../experiments/README.md#pace-by-day-off-eastern-canada) · [Source](../../SOURCES.md#s2184e-esrf-recordings-off-eastern-canada)

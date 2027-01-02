@@ -67,6 +67,11 @@
   skip 17 s, companion not sinking, fast gone 35/77, slower 26/513: 590 cases, mean gain +0.059, dates above zero 5 of 7, p 0.4453, without the best date -0.030
 11. Found in review. Other parts that weigh on the verdict
   without the calls of 100b in the first ten minutes of its record: 800 cases, mean gain +0.353, dates above zero 6 of 7, p 0.0469, without the best date +0.265
-  without six rows that hold two codas: 811 cases, mean gain +0.338, dates above zero 6 of 7, p 0.0703, without the best date +0.241
+  without six rows that hold two or three codas: 811 cases, mean gain +0.338, dates above zero 6 of 7, p 0.0703, without the best date +0.241
   caller's coda before known: 061 +0.038 078 +0.208 090 +0.114 091 +0.037 100 -0.404 114 +0.172 119 +0.061
   caller's depth and speed known: 061 +0.080 078 +0.089 090 +0.026 091 +0.069 100 -0.440 114 +0.014 119 +0.047
+12. Could the outcome have seen an early warning? A caller at 10 m or less counts as gone only if it leaves within 60 s
+  fast, 37 calls: the next dive of 20 min or more began within 60 s 0 in 0 blocks on 0 dates, within 300 s 1 in 1 blocks on 1 dates, within 600 s 10 in 3 blocks on 2 dates, within 1200 s 10 in 3 blocks on 2 dates
+  slower, 210 calls: the next dive of 20 min or more began within 60 s 0 in 0 blocks on 0 dates, within 300 s 6 in 1 blocks on 1 dates, within 600 s 36 in 6 blocks on 6 dates, within 1200 s 75 in 12 blocks on 7 dates
+  gone from 300 s for 20 min: 806 cases, mean gain +0.332, dates above zero 6 of 7, p 0.0625, without the best date +0.234
+  gone from 600 s for 20 min: 792 cases, mean gain +0.207, dates above zero 6 of 7, p 0.0234, without the best date +0.147

@@ -1,4 +1,5 @@
-"""Blind recount of experiments/listener-side/plan.md, written from the plan's text only.
+"""Recount of experiments/listener-side/plan.md, first written from the plan's text only.
+Added after that blind run: weights in the standardisation, and the comparison with CASES.csv.
   python -I recount.py REPO DATA [CASES.csv]"""
 import csv
 import importlib.util

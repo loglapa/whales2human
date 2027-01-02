@@ -111,8 +111,25 @@ s.to_date, s.from_date = there, back
 print("11. Found in review. Other parts that weigh on the verdict")
 line("without the calls of 100b in the first ten minutes of its record", [c for c in cs if not (c["caller"] == "100b" and c["block"] == 0)])
 double = {176, 293, 396, 860, 1238, 1340}
-line("without six rows that hold two codas", [c for c in cs if c["line"] not in double])
+line("without six rows that hold two or three codas", [c for c in cs if c["line"] not in double])
 known = s.previous(cs)
 for name, state in (("caller's coda before known", s.STATE + ["before", "before_fast"]), ("caller's depth and speed known", s.STATE + ["own_depth", "caller_speed"])):
     g, _ = s.gain([dict(c, own_depth=np.log1p(max(0, c["caller_depth"]))) for c in known], state=state)
     print(f"  {name}:", " ".join(f"{d} {x:+.3f}" for d, x in g.items()))
+
+print("12. Could the outcome have seen an early warning? A caller at 10 m or less counts as gone only if it leaves within 60 s")
+up = list({c["line"]: c for c in cs if c["caller_depth"] <= 10}.values())
+for f in (1, 0):
+    rows = []
+    for c in (c for c in up if c["fast"] == f):
+        T = tags[c["caller"]]
+        i, v = T.i(c["t"]), T.visits
+        rows.append((min(((e - i) / s.FS for k, (_, e) in enumerate(v) if e > i and (v[k + 1][0] if k + 1 < len(v) else T.n) - e >= 12000), default=np.inf), c))
+    text = []
+    for limit in (60, 300, 600, 1200):
+        q = [c for w, c in rows if w <= limit]
+        text.append(f"within {limit} s {len(q)} in {len({(c['caller'], c['block']) for c in q})} blocks on {len({c['date'] for c in q})} dates")
+    print(f"  {'fast' if f else 'slower'}, {len(rows)} calls: the next dive of 20 min or more began " + ", ".join(text))
+for s.DELAY in (300.0, 600.0):
+    line(f"gone from {s.DELAY:.0f} s for 20 min", s.cases(data, tags, collections.Counter()))
+s.DELAY = 60.0

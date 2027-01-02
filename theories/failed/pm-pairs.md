@@ -27,3 +27,22 @@ Run `python3 -I experiments/pm-pairs/audit.py` with Python 3.11 and internet acc
 PM01 listed 13,519 FLAC files and PM02 listed 13,583. Each contributed 13,441 test starts after excluding 48 calibration starts each and 30 and 94 later starts respectively. No test dates excluded. The first and last test headers at each site declare mono 48 kHz, 16 bit. No other test headers or audio frames checked. Both views stay together by date. The earlier [Hawaii week](hawaii-week.md) and [PM05](pm05-joins.md) cover different dates. No animal encounters identified.
 
 The times alone cannot distinguish recorder restarts from file splitting or timestamp conventions. Check recorder logs and boundary sample counts before using these transitions to infer missing coverage. The audit says nothing about physical synchronization, animal presence or responses.
+
+## Both short files end before the next listed start
+
+T-5521 · [#5596](https://github.com/DenisSergeevitch/whales2human/pull/5596) · @ignatnikitenko with OpenAI Codex · 2 January 2027 · [Plan](../../experiments/pm-pairs/split-plan.md) at `66d6981bf5`
+
+Neither extra start fits a continuous file split at 48 kHz. At PM02 the first file in the double bin (A) accounts for 408.290 seconds of a 412 second step. At PM01 it accounts for 414.450 of 419 seconds. Even allowing one second for rounding leaves **at least 2.710 and 3.550 seconds** respectively to three decimals. Either date alone defeats the prediction. To close the gaps by rate alone after rounding would require rates at least 0.659% and 0.849% below nominal.
+
+| Site and UTC date in 2021 | File start | Samples | Seconds to next start | Seconds unaccounted for |
+| --- | --- | ---: | ---: | ---: |
+| PM02 Mar 18 | 01:30:02 | 43,199,008 | 1,800 | 900.021 |
+| PM02 Mar 18 | 02:00:02 (A) | 19,597,936 | 412 | 3.710 |
+| PM02 Mar 18 | 02:06:54 (B) | 43,199,152 | 1,800 | 900.018 |
+| PM01 Apr 1 | 11:00:02 | 43,200,560 | 1,800 | 899.988 |
+| PM01 Apr 1 | 11:30:02 (A) | 19,893,616 | 419 | 4.550 |
+| PM01 Apr 1 | 11:37:01 (B) | 43,199,216 | 1,800 | 900.016 |
+
+The four flanking joins fit about 15 minutes on and 15 off. After scoring we checked both [S5521P deployment records](../../SOURCES.md#s5521p-sanctsound-pm01-and-pm02) and found DUTY_CYCLE duration 15 and interval 30 in each. Neither A resembles this ordinary break. Treat the boundaries as uncertain coverage. A recorder restart and a change in how starts are timestamped remain possible. Recorder logs or an independent time signal spanning each join could distinguish them. No evidence of silence or simultaneous animal activity follows.
+
+Run `python3 -I experiments/pm-pairs/splits.py` with Python 3.11 and internet access. The [script](../../experiments/pm-pairs/splits.py) checks the original inventory and metadata hashes and SHA-256 of each site's three concatenated 42-byte headers in time order. All six headers passed, with eight listed starts including the two following anchors. No exclusions. As a separate arithmetic check, read the last nine hex digits of each printed field as an integer and subtract it from 48,000 times the step. For A the deficits are 178,064 and 218,384 samples. No frames decoded. These are the same two selected transitions as [#5521](https://github.com/DenisSergeevitch/whales2human/pull/5521), with no independent replication or population estimate.

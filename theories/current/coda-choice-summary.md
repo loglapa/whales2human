@@ -8,6 +8,8 @@
 
 **Does B leave five after a mismatch?** The [reverse test](../failed/leave-five.md) saw 13 changes in 99 returns after other counts and 13 in 153 after five. Matching within sections left a 0.19 percentage point difference, which reversed after two prior fives.
 
+**Will B go longer once A passes B’s previous count?** [T-5573](../failed/visible-overrun.md) saw 7 longer returns in 39 against 42 in 466. Within recorder, section and prior count, only 14 pairs favored the forecast and 28 went against it. Three flagged returns supplied every win. New recordings need comparable opportunities across more prior counts. [Two returns alone](../failed/visible-overrun.md#why-march-2-changes-the-sign) supplied 14 losses. Seven disappear after recounting the other role’s clicks.
+
 **How much can those 156 disagreements tell us?** [T-3092](../failed/count-roles.md) found that always guessing five got 104 right. When the same two counts traded places between A and B within recording sections, only 18 returns belonged to groups where the lead could change. In a stricter comparison just four did, all on one day. A common local count can favour whichever role usually offers it.
 
 **Which side matches?** [Including agreements](../failed/count-sides.md) and keeping one intervening call gave 42 matches to the following call and 43 to the previous one in 72 exchanges. All 18 focal calls shared by adjacent exchanges had the same count class on either side, so those comparisons could not distinguish direction.
@@ -23,6 +25,8 @@ These tests copy only the class of A’s clicks visible strictly before B starts
 [Estimating the ending before B’s first click](../failed/unfinished-count.md) improved the estimate of A’s own count. For B’s count it gained .0094 bits per return over B’s recent history. Giving the same weight to five on those same cued returns gained .0293. Both scores average over all 991 returns by date.
 
 [A comparison with the same donors given the visible count alone](../../experiments/recheck-count-before-wait/README.md) isolated the elapsed wait. It further improved A’s ending estimate but cost 0.00275 bits per cued return for B across the seven reused dates. Both estimates lost to five.
+
+[Learning the weights separately](../failed/count-blend.md) for history and common counts, then allowing three predictions from A’s visible clicks, raised loss from 0.91691 to 0.92101 bits per return. Even fitting one blend to the answers could add at most 0.00317 bits over the best simpler blend. One 19 March section accounted for the small lead over displaced calls.
 
 [Row repair sensitivity](../../experiments/count-repair/README.md) · On the same seven dates, the proposed S19A repairs leave the best constant copying weight at zero and reduce the context loss to .00229 bits with S01 starts.
 
@@ -41,6 +45,8 @@ A *coda* is a short sequence of clicks. Some studies group codas by count alone.
 **What if B kept its count?** In a [follow-up to T-1887](../failed/rhythm-at-fixed-count.md), moving towards the latest opening raised date-balanced error for the relative length of the middle gap from .06019 to .06712 on 129 returns. The increase was 11.5% with equal weight per date and 2.6% with equal weight per return. A stricter sample reversed the result. Without its single 16 April example the gain over repeating B was 0.48%.
 
 **Which gap came first?** At A’s third click, A’s observed order raised error from .04396 to .04691 against B’s own earlier order with the same cue magnitude. This [T-1887 follow-up](../failed/uneven-opening-order.md) used 65 listed returns on seven reused dates, with no final count required. The earlier unsigned forecast is identical under either order.
+
+**Which type follows?** On the [#5543](https://github.com/DenisSergeevitch/whales2human/pull/5543) Dominica pairs, requiring a [single type for every use of a call](coherent-dialogues.md) leaves only eight answers that can move the association while cues and histories stay fixed. Moving whole sequences at fixed within-role transitions gives 953.46 matches against 955 observed. With [strictly ordered returns and an earlier catalogue](../../experiments/coherent-dialogues/direction.md), requiring a future cue removes four of five switches toward the previous cue. The two sides differ on just three of 100 returns, all own repeats.
 
 ## Which prediction are you testing?
 

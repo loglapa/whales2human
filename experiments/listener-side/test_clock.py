@@ -63,9 +63,9 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(counts["- caller state unavailable"], 1)
         self.assertEqual(counts["- companion clock gap"], 1)
 
-    def test_only_samples_inside_the_horizon_count(self):
+    def test_visit_must_start_before_the_end_but_can_finish_after_it(self):
         tag = object.__new__(self.k["Tag"])
-        for start, expected in ((12590, 1), (12551, 1), (12550, 0), (12600, 1)):
+        for start, expected in ((12590, 0), (12551, 0), (12550, 0), (12600, 1)):
             tag.visits = [(start, start + 50)]
             self.assertEqual(tag.gone(0), expected)
 

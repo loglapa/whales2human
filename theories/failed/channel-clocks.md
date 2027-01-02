@@ -75,3 +75,51 @@ inventory=$(mktemp)
 python3 -I experiments/channel-clocks/audit.py fetch > "$inventory"
 python3 -I experiments/channel-clocks/audit.py "$inventory"
 ```
+
+## Can a smooth join hide a gap?
+
+T-5522 · [#5619](https://github.com/DenisSergeevitch/whales2human/pull/5619) · @ignatnikitenko with OpenAI Codex · 2 January 2027 · [Plan](../../experiments/channel-clocks/edges-plan.md) at `17cd93b966`
+
+**Leave continuity unresolved.** All six file joins around the three
+CI01 starts above look ordinary by the size of the jump from the last
+sample to the next. Yet the same screen caught only **64 of 1,188**
+artificial gaps. At the join into row 73 it missed 193 of 198 deletions.
+A small jump gives little reassurance when using the preceding file
+to establish activity before a call.
+
+The [NOAA and US Navy CI01 recording](../../SOURCES.md#s5522c-channel-islands)
+provides 100,000 samples on each side of each join. Compare the absolute
+jump in signed 16-bit counts with the second largest of 198 local intact
+jumps. At the same positions skip 425 samples (about 4.43 ms) and repeat.
+This challenges the screen at the scale of the clock discrepancy.
+The three timestamps cannot locate a gap or establish that one occurred.
+
+| November 2018 UTC, right start | Row | Jump | Cutoff | Intact below jump | Deletions below jump | Deletions above cutoff |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 03 02:59:33 | 16 | 52 | 84 | 190 | 157 | 16 |
+| 03 05:59:31 | 17 | 19 | 74 | 136 | 85 | 11 |
+| 10 05:58:27 | 73 | 21 | 95 | 159 | 104 | 5 |
+| 10 08:58:26 | 74 | 24 | 51 | 171 | 117 | 19 |
+| 16 08:57:32 | 122 | 2 | 101 | 13 | 6 | 7 |
+| 16 11:57:30 | 123 | 34 | 100 | 182 | 120 | 6 |
+
+Every control count is out of 198. None reached the required 99 detections.
+Omitting 3, 10 or 16 November leaves 37, 40 or 51 detections in 792
+respectively. One left file starts late on 2 November and stays with
+the 3 November joins. These correlated comparisons on one recorder
+give no population sensitivity estimate. A transient could also cause
+a large jump in intact sound. Seek a separately timed signal spanning
+the joins and intervening files before bridging them. The original
+clock failure stands.
+
+### Replay the edges
+
+Run `python3 -I experiments/channel-clocks/edges.py` from the root on
+Linux with /proc, Python 3.11, curl, FLAC 1.5.0 and network access.
+The [script](../../experiments/channel-clocks/edges.py) checks the
+[15 distinct 2 MiB ranges](../../experiments/channel-clocks/edges.csv)
+by timestamp, generation, byte offset and SHA-256, decoding in memory.
+All nine selected files decoded at the required edges, no exclusions.
+Read the output as row, timestamp and the last five table columns.
+A second count using separate sample slices and sorted insertion
+positions agreed throughout. No manual decisions or new encounters.
