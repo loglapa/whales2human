@@ -67,6 +67,11 @@ direction leaves eight cases in scene 3. The slope changes to
 loses to full persistence by 0.6578°. Only one case remains in scene 8.
 Sampling overlapping motion matters. We cannot generalize the slope.
 
+[Disjoint histories and targets](../failed/motion-windows.md) ([#5594](https://github.com/DenisSergeevitch/whales2human/pull/5594))
+leave room for three forecasts at a time in scene 3. Of 294 ways to
+choose three, 99 favor the energy forecast and 195 favor C. Both signs
+remain even when all three targets belong to Ali.
+
 ## Which outcomes could be seen?
 
 Of 1,293 validated entries in the two files, 676 fall on the four

@@ -8,11 +8,11 @@ A07 #3287 0.74 passed      same place      | the same on 14 unread ends
 A08 #3801 0.51 no pass     some new places | tagged whales end buzzes less steadily, probably the whales
 A09 #2791 0.97 no pass     elsewhere       | a humpback calf lunges in step with its mother
 A10 #4223 0.64 no pass     elsewhere       | a hunt begins where a call ends
-A11 #4223 0.28 no pass     elsewhere       | the hunt is foretold after any row
+A11 #4223 0.28 not counted elsewhere       | the hunt is foretold after any row
 A12 #3770 0.80 no pass     same place      | a partner follows the wearer's slips click by click
-A13 #5133 0.78 passed      some new places | the low part of a click goes up in pitch with depth
-A14 #2852 0.99 passed      same place      | whales in company click faster, deep recorders
-A15 #2564 0.99 passed      same place      | whales in company click faster
+A13 #5133 0.78 passed      same place      | the low part of a click goes up in pitch with depth
+A14 #2852 0.66 passed      same place      | whales in company click faster, deep recorders
+A15 #2564 0.72 passed      same place      | whales in company click faster
 A16 #4060 0.98 no pass     elsewhere       | hunting whales click faster by day
 A17 #2273 0.75 open then   elsewhere       | whales hunt deeper by day
 A18 #2994 0.76 no pass     elsewhere       | deep callers are on the move
@@ -39,14 +39,14 @@ A38 #2851 0.93 no pass     same place      | fewer clicks before sunrise over 1,
 A39 #2837 0.79 no pass     elsewhere       | female lemurs keep an order of leaving
 A40 #4610 0.56 not counted same place      | whales off Monterey click faster in winter
 A41 #2859 0.68 passed      elsewhere       | a whale with a near one makes fewer slow clicks
-A42 #5055 0.65 no pass     elsewhere       | codas of two whales start within 3 s of each other
+A42 #5055 0.65 not counted elsewhere       | codas of two whales start within 3 s of each other
 A43 #2632 0.90 no pass     same place      | a mother loses company when a calf is born
 A44 #3175 0.90 passed      some new places | hunters foretell the way of a newcomer
 A45 #3175 0.79 passed      some new places | hunters 200 m deeper foretell it too
 A46 #2551 0.72 open then   some new places | near whales take the same course in every sea
 A47 #3642 0.92 no pass     elsewhere       | neighbours foretell the next way elsewhere
 A48 #5314 0.80 passed      same place      | a switch beats both constant weights
-A49 #5326 0.99 no pass     same place      | the switch beats a tuned constant weight
+A49 #5326 0.99 passed      same place      | a tuned constant weight beats the switch
 A50 #5331 0.98 passed      same place      | two weights beat one
 A51 #4255 0.99 passed      same place      | echo lines are true, judged by four microphones
 A52 #4255 0.98 passed      same place      | echoes are taken out, judged by four microphones
@@ -73,10 +73,10 @@ A72 #3987 0.93 not counted same place      | places differ in what comes back fr
 A73 #3421 0.70 no pass     elsewhere       | beaked whales fall silent after pilot whales
 A74 #3421 0.76 no pass     elsewhere       | sperm whales fall silent after pilot whales
 A75 #2706 0.96 no pass     same place      | fewer clicks after a ship has passed
-A76 #3271 0.23 no pass     same place      | a slow click tells of the next deep dive
+A76 #3271 0.11 no pass     same place      | a slow click tells of the next deep dive
 A77 #1681 0.57 open then   elsewhere       | slow clicks come in groups of one size
 A78 #2759 0.86 no pass     elsewhere       | whales hunt again less often after a slow click
-A79 #3173 0.59 passed      some new places | water alone does not carry the whales
+A79 #3173 0.67 passed      some new places | water alone does not carry the whales
 A80 #3847 0.79 no pass     elsewhere       | whales off Norway share a course
 A81 #3821 0.99 passed      same place      | a place sends back as much on other days
 A82 #3821 0.99 passed      same place      | a place stretches a click as much on other days
@@ -86,52 +86,115 @@ A85 #3830 0.99 passed      elsewhere       | the double click follows the temper
 A86 #4413 0.38 no pass     elsewhere       | the caller goes down after its call
 A87 #4413 0.35 no pass     elsewhere       | a whale whose tag recorded a call goes down
 A88 #3166 0.85 no pass     some new places | others foretell how fast a whale comes nearer
+A89 #4255 0.99 passed      same place      | all four microphones cleaned keep the direction
+A90 #4430 0.18 no pass     elsewhere       | the wearer goes down after a coda on its tag, Norway
+A91 #2842 0.49 no pass     elsewhere       | more large meetings after 14:00, table of another crew
+A92 #2789 0.58 no pass     elsewhere       | the same by the older rule of T-2752
+A93 #3642 0.98 no pass     elsewhere       | neighbours foretell the next way, Northeast Channel
+A94 #3830 0.99 no pass     same place      | the level of the gap in a new summer is the same
+A95 #4480 0.83 not counted elsewhere       | the others click more slowly after a call, second count
+A96 #4259 0.85 not counted elsewhere       | earlier and later whales share a course
+A97 #4259 0.98 not counted elsewhere       | whales heard together swim the same way, Barkley in other years
+X1 #2991 0.99 outside     elsewhere       | whales on the way up click faster above 600 m
+X2 #3830 0.99 outside     elsewhere       | the double click follows the temperature among callers of one place
+X3 #4386 0.99 outside     same place      | more than one whale goes down 6 to 18 minutes after a call
+X4 #5017 0.28 outside     elsewhere       | the caller goes down after its call, Azores
+X5 #3175 0.79 outside     elsewhere       | a newcomer swims the way of the hunters, seven other places
+X6 #2886 0.92 outside     same place      | more whales than one leave the surface in the quarter hour after a call
+X7 #2560 0.97 outside     same place      | whales heard at once click at a similar pace, new hours
+X8 #2560 0.99 outside     same place      | the pace of the others tells of a whale 15 minutes ahead, new hours
+A98 #2620 0.83 passed      elsewhere       | the 12.42 h tide moves the hunting depth
+A99 #2686 0.85 passed      same place      | the spacing of the pulses names the caller of a coda
+A100 #2767 0.99 passed      elsewhere       | Pacific calls of like pace stand together
+A101 #3410 0.82 no pass     elsewhere       | whales go along with the measured tide
+A102 #3834 0.93 no pass     elsewhere       | pace of two whales of different size heard one after the other
+A103 #2655 0.99 no pass     elsewhere       | a whale shifts its next click after a near-collision
+A104 #2750 0.94 no pass     elsewhere       | a companion's last move helps the forecast, goose-beaked whales
+A105 #3086 0.99 no pass     elsewhere       | the same whale calls next after a long pause
+A106 #4510 0.98 not counted elsewhere       | a faint train before about half of the beginnings
+A107 #4510 0.96 not counted elsewhere       | a rougher rule finds the beginnings without a faint train
+A108 #4329 0.98 passed      same place      | a table of heard humpbacks misses calls
+A109 #2692 0.90 no pass     same place      | sperm whales go along with the survey ship
+A110 #2803 0.99 no pass     same place      | a company makes more slow clicks than one whale
+A111 #2803 0.44 passed      same place      | each whale makes fewer slow clicks in company
+A112 #2672 0.85 no pass     elsewhere       | sperm whales fall silent when killer whales are heard
+A113 #2719 0.76 no pass     elsewhere       | a newcomer takes up the pace of the whale heard first
+A114 #2595 0.76 no pass     same place      | on one day a whale changes its kind of call with the other, read by conversation
+A115 #2707 0.65 no pass     elsewhere       | a stranding is followed by others
+A116 #2597 0.84 passed      same place      | quick even fives are rare outside the way down
+A117 #2830 0.15 passed      elsewhere       | whales side by side once are side by side again years later
+A118 #2804 0.99 no pass     same place      | Bryde's whales fall quiet after a minke whale's call
+A119 #5079 0.75 no pass     same place      | more recordings with whales from March to July, three other years
+A120 #2831 0.99 no pass     same place      | right whales answer a call within 10 to 30 seconds
+A121 #2686 0.76 no pass     same place      | the same males stay for some nights
+A122 #2686 0.46 no pass     same place      | two males fall silent together
+A123 #2733 0.99 passed      elsewhere       | kinds of call keep apart the more they differ in pace
+A124 #5293 0.80 no pass     same place      | the entrants gain more, at like gaps
+A125 #2763 0.81 no pass     elsewhere       | the grunt foretells a friendly act
+A126 #2687 0.99 no pass     elsewhere       | minke whales answer a boing
+X9 #4565 0.93 outside     elsewhere       | a faint train before about half of the beginnings, Savannah Deep
+X10 #4957 0.95 outside     elsewhere       | the same, a later recorder at Savannah Deep
+X11 #4981 0.96 outside     elsewhere       | the same, Jacksonville
+X12 #4988 0.99 outside     elsewhere       | the same, Cape Hatteras
+X13 #2559 0.84 outside     some new places | the depth of the hunters foretells where a newcomer stops
+X14 #4429 0.99 outside     elsewhere       | a whale's own earlier pace tells more than another's
+X15 #5149 0.84 outside     elsewhere       | the same, whales told apart in another way
 
 FIRST QUESTION
-  all counted tests                            77 tests of 16 owners,  64.9 promised,  31 passed; f 0.42 (0.29 to 0.59)
+  all counted tests                           108 tests of 20 owners,  89.7 promised,  41 passed; f 0.42 (0.31 to 0.59)
   verdict: Repeats
 
 SECOND QUESTION
-  elsewhere                                    41 tests of 13 owners,  32.8 promised,   8 passed; f 0.28 (0.12 to 0.44)
-  same place                                   29 tests of 11 owners,  26.9 promised,  19 passed; f 0.57 (0.39 to 0.76)
-  some new places                               7 tests of  3 owners,   5.3 promised,   4 passed; f 0.81 (0.00 to 1.00)
-  same place less elsewhere: 95% +0.10 to +0.53: shown
+  elsewhere                                    57 tests of 15 owners,  45.8 promised,  12 passed; f 0.28 (0.17 to 0.42)
+  same place                                   45 tests of 13 owners,  39.4 promised,  26 passed; f 0.60 (0.42 to 0.81)
+  some new places                               6 tests of  2 owners,   4.5 promised,   3 passed; f 0.71 (0.00 to 0.77)
+  same place less elsewhere: 95% +0.15 to +0.55: shown
+  f rests on the tests that have a size. The others count as passed or not, but say nothing about f:
+    all               101 tests,  82.8 promised,  36 passed
+    elsewhere          57 tests,  45.8 promised,  12 passed
+    same place         38 tests,  32.5 promised,  21 passed
+    some new places     6 tests,   4.5 promised,   3 passed
 
 THIRD QUESTION, mean squared error
-  promise       0.409
-  cut .368      0.212
-  flat .29      0.253
-  cut by place  0.181
-  promise is nearer than the flat rate in 9.0% of the draws
-  cut .368 is nearer than the flat rate in 93.9% of the draws
-  cut by place is nearer than the flat rate in 97.9% of the draws
-  the place helps
+  promise       0.444
+  cut .368      0.260
+  flat .29      0.244
+  cut by place  0.232
+  promise is nearer than the flat rate in 4.0% of the draws
+  cut .368 is nearer than the flat rate in 37.5% of the draws
+  cut by place is nearer than the flat rate in 58.1% of the draws
+  not shown that the place helps
 
 SHOWN, DECIDING NOTHING
-  outcome not known when the promise was read  46 tests of 13 owners,  39.6 promised,  16 passed; f 0.38 (0.27 to 0.55)
-  first test of each plan                      65 tests of 16 owners,  54.9 promised,  24 passed; f 0.40 (0.28 to 0.57)
-  stated promises                              66 tests of 16 owners,  56.0 promised,  27 passed; f 0.45 (0.30 to 0.61)
-  number for the whole rule                    43 tests of  9 owners,  35.2 promised,  15 passed; f 0.40 (0.28 to 0.61)
-  number for the limit on p alone              34 tests of 13 owners,  29.6 promised,  16 passed; f 0.46 (0.20 to 0.71)
-  without doubtful promises                    72 tests of 15 owners,  61.0 promised,  29 passed; f 0.42 (0.28 to 0.61)
-  without made-up numbers                      74 tests of 15 owners,  62.1 promised,  29 passed; f 0.42 (0.28 to 0.60)
-  doubtful outcomes towards a pass             79 tests of 17 owners,  66.7 promised,  36 passed; f 0.48 (0.33 to 0.70)
-  doubtful outcomes against a pass             82 tests of 17 owners,  69.9 promised,  24 passed; f 0.34 (0.21 to 0.44)
-  without plans begun before the cutoff        73 tests of 16 owners,  61.2 promised,  30 passed; f 0.43 (0.29 to 0.64)
-  as first scored, with three open plans       79 tests of 16 owners,  66.3 promised,  31 passed; f 0.42 (0.28 to 0.58)
-  without NikitaZhidkov                        61 tests of 15 owners,  50.4 promised,  29 passed; f 0.48 (0.32 to 0.63)
-  without Tenischev                            62 tests of 15 owners,  50.5 promised,  21 passed; f 0.41 (0.25 to 0.60)
-  without abarsegov                            66 tests of 15 owners,  55.4 promised,  23 passed; f 0.38 (0.25 to 0.52)
-  without aklto                                76 tests of 15 owners,  64.6 promised,  31 passed; f 0.42 (0.29 to 0.59)
-  without apodgaiko                            76 tests of 15 owners,  63.9 promised,  31 passed; f 0.43 (0.30 to 0.60)
-  without boris-timofeenko                     76 tests of 15 owners,  63.9 promised,  31 passed; f 0.43 (0.29 to 0.60)
-  without cheack                               74 tests of 15 owners,  62.7 promised,  29 passed; f 0.42 (0.28 to 0.59)
-  without codeproger                           72 tests of 15 owners,  60.2 promised,  29 passed; f 0.42 (0.27 to 0.61)
-  without crimeacs                             76 tests of 15 owners,  64.1 promised,  31 passed; f 0.43 (0.29 to 0.60)
-  without ivanbaluta                           74 tests of 15 owners,  62.1 promised,  29 passed; f 0.42 (0.28 to 0.60)
-  without kirill-developer                     75 tests of 15 owners,  63.4 promised,  31 passed; f 0.43 (0.29 to 0.60)
-  without lemonleks                            72 tests of 15 owners,  61.1 promised,  28 passed; f 0.41 (0.26 to 0.56)
-  without maksim201242                         74 tests of 15 owners,  62.8 promised,  29 passed; f 0.41 (0.27 to 0.56)
-  without sergey-nechaev                       71 tests of 15 owners,  61.3 promised,  31 passed; f 0.45 (0.30 to 0.62)
-  without solucas1                             75 tests of 15 owners,  63.5 promised,  31 passed; f 0.43 (0.29 to 0.60)
-  without vectorvp                             75 tests of 15 owners,  63.3 promised,  31 passed; f 0.43 (0.29 to 0.60)
+  outcome not known when the promise was read  66 tests of 16 owners,  55.1 promised,  21 passed; f 0.37 (0.26 to 0.56)
+  first test of each plan                      90 tests of 20 owners,  75.1 promised,  32 passed; f 0.40 (0.29 to 0.57)
+  stated promises                              91 tests of 19 owners,  75.6 promised,  38 passed; f 0.49 (0.39 to 0.65)
+  number for the whole rule                    73 tests of 14 owners,  59.3 promised,  25 passed; f 0.40 (0.29 to 0.62)
+  number for the limit on p alone              35 tests of 14 owners,  30.4 promised,  16 passed; f 0.47 (0.23 to 0.69)
+  without doubtful promises                    96 tests of 19 owners,  81.1 promised,  37 passed; f 0.41 (0.27 to 0.63)
+  without made-up numbers                     104 tests of 19 owners,  86.2 promised,  38 passed; f 0.41 (0.29 to 0.58)
+  doubtful outcomes towards a pass            111 tests of 21 owners,  92.2 promised,  50 passed; f 0.50 (0.38 to 0.72)
+  doubtful outcomes against a pass            117 tests of 21 owners,  96.6 promised,  29 passed; f 0.32 (0.20 to 0.41)
+  without plans begun before the cutoff       104 tests of 20 owners,  86.0 promised,  40 passed; f 0.43 (0.30 to 0.62)
+  with the tests that the search missed (X)   120 tests of 21 owners, 100.3 promised,  48 passed; f 0.43 (0.32 to 0.61)
+  as first scored, see corrected.csv           79 tests of 16 owners,  66.3 promised,  31 passed; f 0.42 (0.28 to 0.58)
+  without 1nkfox                              106 tests of 19 owners,  88.3 promised,  40 passed; f 0.42 (0.30 to 0.59)
+  without NikitaZhidkov                        77 tests of 19 owners,  63.5 promised,  36 passed; f 0.51 (0.40 to 0.62)
+  without Tenischev                            91 tests of 19 owners,  73.4 promised,  30 passed; f 0.41 (0.28 to 0.61)
+  without abarsegov                            94 tests of 19 owners,  78.0 promised,  33 passed; f 0.39 (0.28 to 0.56)
+  without aklto                               107 tests of 19 owners,  89.6 promised,  41 passed; f 0.42 (0.31 to 0.59)
+  without apodgaiko                           107 tests of 19 owners,  88.8 promised,  41 passed; f 0.43 (0.32 to 0.60)
+  without boris-timofeenko                    107 tests of 19 owners,  88.8 promised,  41 passed; f 0.43 (0.31 to 0.60)
+  without cheack                              105 tests of 19 owners,  87.9 promised,  39 passed; f 0.41 (0.30 to 0.58)
+  without codeproger                          101 tests of 19 owners,  83.1 promised,  39 passed; f 0.42 (0.30 to 0.61)
+  without crimeacs                            106 tests of 19 owners,  88.0 promised,  40 passed; f 0.41 (0.30 to 0.58)
+  without gulldan                             105 tests of 19 owners,  87.7 promised,  40 passed; f 0.42 (0.30 to 0.59)
+  without ivanbaluta                          104 tests of 19 owners,  86.2 promised,  38 passed; f 0.41 (0.29 to 0.58)
+  without kirill-developer                    106 tests of 19 owners,  88.3 promised,  41 passed; f 0.43 (0.31 to 0.60)
+  without lemonleks                           102 tests of 19 owners,  85.2 promised,  38 passed; f 0.41 (0.29 to 0.57)
+  without makifag                             106 tests of 19 owners,  87.8 promised,  39 passed; f 0.41 (0.30 to 0.58)
+  without maksim201242                        105 tests of 19 owners,  87.6 promised,  39 passed; f 0.41 (0.29 to 0.56)
+  without sergekzhr                           107 tests of 19 owners,  89.6 promised,  41 passed; f 0.42 (0.31 to 0.59)
+  without sergey-nechaev                      103 tests of 19 owners,  86.5 promised,  41 passed; f 0.43 (0.32 to 0.61)
+  without solucas1                            107 tests of 19 owners,  89.0 promised,  41 passed; f 0.42 (0.31 to 0.59)
+  without vectorvp                            106 tests of 19 owners,  88.2 promised,  41 passed; f 0.43 (0.32 to 0.60)

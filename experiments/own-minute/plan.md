@@ -73,5 +73,31 @@ Python 3, NumPy and SciPy. `$D` holds `S06/`, `clall.txt` and `retag.csv`.
 ```sh
 python3 -I experiments/own-minute/score.py "$D" --plan    # invented tracks only
 python3 -I experiments/own-minute/score.py "$D"
-python3 -I experiments/own-minute/score.py "$D" --slid
+python3 -I experiments/own-minute/recount.py "$D"              # the second program
 ```
+## Notes before the score, 1 January 2027
+Found while holding this text against the program, before it ran on a real track. The program is unchanged. Draft [#5598](https://github.com/DenisSergeevitch/whales2human/pull/5598).
+- **Slid records and records without one date** use plain slopes, without the centring on slid records. For the slid ones the median share of each cell is taken as it is, also where the amount is under 1 m.
+- **The repair counts all 27 cells** with their own shares as they are. Cells whose amount is under 1 m are named beside the count.
+- **Sounds not yet made:** the caller's own movement is then also read 420 s later, together with its cues.
+- **A cell's two shares** come from two worlds, the answer and its opposite. The median share is taken over all cells that were tried, both directions.
+## After the review, before the score, 2 January 2027
+The maintainer [held the program against this text](https://github.com/DenisSergeevitch/whales2human/pull/5598) and found two places where it did less than the text says. Both are repaired in [score.py](score.py) and in the second program.
+**What had run by then.** The earlier program had already run on the real tracks when his comment came, 22:13 to 22:38 UTC on 1 January. Its main output has not been opened. The 20 slid records were opened on 2 January, before this section was written: median shares .48 to .51, 11 of 21 limits fall. They hold no real timing of two whales, but they show what to expect. Both outputs are dropped and everything is scored anew.
+1. **The 200 m limit holds at every second.** A second recorded at 200 m or deeper stays there, and one recorded above 200 m is not lifted at all, on the climb too. So the extra depth at a second is never below min(0, 200 − recorded depth). At each tick the limit comes first, then the sign of the next step, and a straight line joins one tick's limited offset with the next. The earlier program dropped 1,093 forecast moments over 42 of the 54 worlds, at most 138 of 17,273 in one. Now it drops none, and the output prints the count.
+2. **The 1 m rule holds everywhere.** Wherever a share is formed (slid records, the four other answers, records without a date, the repair), an amount under 1 m in either direction sends the cell to the same answer without an end. If that is under 1 m too, the cell is not tried there and has no share. The answer without an end at 100 m has nothing to fall back on.
+   - **Slid records:** a cell counts with the median of its shares over the records in which it was tried, and is not tried if these are fewer than 10 of 20.
+   - **The repair:** a cell that is not tried does not count as a new limit. This replaces the second of the notes above.
+
+The program now forms the verdict itself and prints it as "DECIDES". `--slid` is gone, the slid records are part of the run.
+**The invented whales again, under the repaired rules** ([output](plan-output-2.txt)):
+
+| Invented whales | Median share | Limits that hold | Own past left as recorded | Movement read 300 s earlier, share |
+| --- | ---: | ---: | --- | ---: |
+| keep their vertical speed for 3 minutes | .22 | 3 of 21 | .99, 20 of 21, "stand" | 1.00 |
+| change it every second | .62 | 11, 1 not tried | 1.00, 19, "stand" | .99 |
+| swim up and down every 4 minutes | .48 | 12 | .99, 21, "stand" | 1.01 |
+
+Nothing else in the question, the decision table or the repair was changed.
+## Result
+*2 January 2027, after the run.* Planned answer: median share .50, 8 of 21 limits hold, 11 fall, 2 not tried ([output](output.txt)). Two of the four other answers have more than three cells that could not be tried, so the program prints **undecided**. In each of the five answers 10 to 12 limits fall, and untried cells could not have brought any of them below six. The text above says "lead to another row", the program also counted "more than three not tried" as another outcome. We keep the program's stricter reading. Second program: .51, 8 hold, 10 fall, 2 not tried ([output](recount.txt)). Page: [own-minute.md](../../theories/current/own-minute.md).
