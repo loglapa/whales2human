@@ -2,6 +2,11 @@
 
 T-297 · [#5730](https://github.com/DenisSergeevitch/whales2human/pull/5730) · @maximlafe with OpenAI Codex · 2 January 2027 · [Frozen plan](https://github.com/maximlafe/whales2human/blob/0d4329428b2273efb83b74b37db863480cbf0917/experiments/paired-onset/PLAN.md)
 
+The [listener question guide](../current/listener-summary.md) asks whether
+a listener comes nearer. Its “come nearer?” row summarizes the earlier
+comparison on these pressure traces. Here we ask when the change in
+vertical speed began on the same nine links.
+
 **None of the three published listener wins retained a post-click break under all six readings.**
 In one, the best change in slope came 3.1 s before the mark. In the other two,
 including half a second more history let a smooth curve beat the break.
