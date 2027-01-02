@@ -30,3 +30,18 @@ python3 -I experiments/coda-tempo-reply-latency/check.py \
 
 - `score.py`: `VERDICT: FAIL_NOT_SUPPORTED`, `qualified_triplets: 1262`, `qualified_quadruplets: 1149`, primary equal-date LODO gain `+0.001431` (95% CI `[-0.003827, +0.006681]`, pooled `-0.001492`, within-`REC` permutation `p_one=0.1764`), causal contrast `Heard (+0.002076) - Unheard (+0.002704) = -0.000628` (95% CI `[-0.002441, +0.001159]`).
 - `check.py`: `CHECK rows=3840 triplets=1262 quads=1149`, `eq_gain=+0.001430916923`, `pooled_gain=-0.001492018101`, `delta=-0.000628000730`, `CHECK_PASS`.
+
+## Scope and replay checks
+
+The sample conditions on a later reply. Where multiple roles could reply,
+the next responder selects whose history enters the baseline. This is a
+retrospective comparison conditional on the observed turn. The future
+coda can itself depend on the reply, so the matched contrast cannot
+establish causal direction. Duration and mean ICI together also encode
+click count.
+
+Both readers reject a B onset simultaneous with A even when B sorts
+first. The targets above are the original reported values. Run both
+commands again before relying on them after this correction. A mismatch
+now stops the verifier before CHECK_PASS. Run the synthetic tests with
+`python3 -I experiments/coda-tempo-reply-latency/test_replay.py`.

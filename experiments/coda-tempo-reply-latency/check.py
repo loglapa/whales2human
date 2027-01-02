@@ -70,6 +70,19 @@ def lodo_gain(records: list[tuple[str, float, list[float], list[float]]]) -> tup
     return sum(day_gains) / len(days), (tot_b - tot_f) / len(records), pos
 
 
+def verify(rows, trips, quads, equal, pooled, delta):
+    # Published replay targets in README.md. Fail even under python -O.
+    if (rows, trips, quads) != (3840, 1262, 1149):
+        raise ValueError(f"Unexpected counts: {rows}, {trips}, {quads}")
+    for name, got, expected in (
+        ("equal-date gain", equal, 0.001430916923),
+        ("pooled gain", pooled, -0.001492018101),
+        ("matched contrast", delta, -0.000628000730),
+    ):
+        if not abs(got - expected) < 1e-10:
+            raise ValueError(f"{name}: expected {expected}, got {got}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dialogues", type=Path, required=True)
@@ -126,7 +139,10 @@ def main() -> None:
             if b_idx is None:
                 continue
             b = arr[b_idx]
-            if any(arr[k][3] == b[3] and a[0] <= arr[k][0] < b[0] for k in range(i, b_idx)):
+            first = i
+            while first and arr[first - 1][0] == a[0]:
+                first -= 1
+            if any(arr[k][3] == b[3] and arr[k][0] < b[0] for k in range(first, b_idx)):
                 continue
             bp_idx = None
             for k in range(i - 1, -1, -1):
@@ -181,9 +197,7 @@ def main() -> None:
     print(f"CHECK primary eq_gain={eq_g:+.12f} pooled_gain={pool_g:+.12f} pos_days={pos}/13")
     print(f"CHECK causal  heard={qh_eq:+.12f} unheard={qu_eq:+.12f} delta={qh_eq - qu_eq:+.12f}")
 
-    # Expected values from score.py (assert exact agreement < 1e-10)
-    assert len(trips) == 1262, f"Expected 1262 triplets, got {len(trips)}"
-    assert len(quads_h) == 1149, f"Expected 1149 quads, got {len(quads_h)}"
+    verify(n_rows, len(trips), len(quads_h), eq_g, pool_g, qh_eq - qu_eq)
     print("CHECK_PASS")
 
     # Show two concrete counterexamples on sw061 (fast A -> slow B, slow A -> fast B)

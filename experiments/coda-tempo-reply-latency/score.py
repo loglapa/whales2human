@@ -183,9 +183,13 @@ def extract_triplets(
 
             # Ensure no other coda by B occurred in [a.tsto, b_next.tsto)
             b_role = b_next["whale"]
+            # A B onset tied with A can sort before A by source line.
+            start_idx = i
+            while start_idx and rec_rows[start_idx - 1]["tsto"] == a["tsto"]:
+                start_idx -= 1
             intervening_b = any(
                 rec_rows[k]["whale"] == b_role and a["tsto"] <= rec_rows[k]["tsto"] < b_next["tsto"]
-                for k in range(i, b_next_idx)
+                for k in range(start_idx, b_next_idx)
             )
             if intervening_b:
                 counts["abstain_overlap_or_too_close"] += 1
